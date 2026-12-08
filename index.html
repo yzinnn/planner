@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="pink-white">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dayflow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@300;400;500&family=Noto+Serif+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="pink-white"] {
+      --bg: #FCECEE;
+      --card: #FFFFFF;
+      --nav-bg: rgba(255, 255, 255, 0.86);
+      --border: rgba(236, 208, 213, 0.72);
+      --hairline: #F7ECEE;
+      --shadow: 0 8px 24px -8px rgba(176, 112, 122, 0.10), 0 1px 3px rgba(176, 112, 122, 0.04);
+      --shadow-sm: 0 2px 8px -2px rgba(176, 112, 122, 0.08);
+      --text: #2F2527;
+      --muted: #9C898C;
+      --btn-bg: #FFFFFF;
+      --btn-border: #F2B8BE;
+      --btn-border-w: 1.5px;
+      --btn-text: #4A383B;
+      --btn-hover: #FFF4F6;
+      --sec-bg: #FDF4F6;
+      --sec-border: transparent;
+      --sec-text: #6E5B5E;
+      --accent: #F28B8B;
+      --tab-active: #3B2D30;
+      --toast-bg: rgba(54, 42, 45, 0.92);
+      --toast-text: #FFFFFF;
+    }
+
+    [data-theme="pink-blush"] {
+      --bg: #FCECEE;
+      --card: #FFFFFF;
+      --nav-bg: rgba(255, 255, 255, 0.86);
+      --border: rgba(236, 208, 213, 0.72);
+      --hairline: #F7ECEE;
+      --shadow: 0 8px 24px -8px rgba(176, 112, 122, 0.10), 0 1px 3px rgba(176, 112, 122, 0.04);
+      --shadow-sm: 0 2px 8px -2px rgba(176, 112, 122, 0.08);
+      --text: #2F2527;
+      --muted: #9C898C;
+      --btn-bg: #F9D5DA;
+      --btn-border: #F2C0C7;
+      --btn-border-w: 1px;
+      --btn-text: #59393E;
+      --btn-hover: #F4C4CB;
+      --sec-bg: #FDF4F6;
+      --sec-border: transparent;
+      --sec-text: #6E5B5E;
+      --accent: #E88488;
+      --tab-active: #59393E;
+      --toast-bg: rgba(89, 57, 62, 0.92);
+      --toast-text: #FFFFFF;
+    }
+
+    [data-theme="sage"] {
+      --bg: #F5F6F2;
+      --card: #FFFFFF;
+      --nav-bg: rgba(255, 255, 255, 0.86);
+      --border: rgba(212, 220, 211, 0.8);
+      --hairline: #EEF1EC;
+      --shadow: 0 8px 24px -8px rgba(53, 83, 66, 0.08), 0 1px 3px rgba(53, 83, 66, 0.04);
+      --shadow-sm: 0 2px 8px -2px rgba(53, 83, 66, 0.07);
+      --text: #222824;
+      --muted: #768078;
+      --btn-bg: #355342;
+      --btn-border: #355342;
+      --btn-border-w: 1px;
+      --btn-text: #FFFFFF;
+      --btn-hover: #2A4335;
+      --sec-bg: #EDF2EE;
+      --sec-border: transparent;
+      --sec-text: #355342;
+      --accent: #355342;
+      --tab-active: #222824;
+      --toast-bg: rgba(42, 67, 53, 0.92);
+      --toast-text: #FFFFFF;
+    }
+
+    :root { --wpx: 32px; }
+    @media (min-width: 900px) { :root { --wpx: 40px; } }
+
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100vw; overflow-x: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: "부산단디명조", "BusanDandiMyeongjo", "Busan Dandi Myeongjo", "Gowun Batang", "Noto Serif KR", serif;
+      font-weight: 400; font-size: 13.5px; line-height: 1.5; letter-spacing: -0.015em;
+      -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: break-word;
+      -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    }
+    button, input, select { font-family: inherit; font-weight: 400; color: inherit; }
+    button {
+      cursor: pointer; border: none; background: transparent; padding: 0;
+      touch-action: manipulation;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
+    }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.42; cursor: not-allowed !important; pointer-events: auto; }
+    .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .w300 { font-weight: 300; }
+    .w400 { font-weight: 400; }
+    .w500 { font-weight: 500; }
+    .w700 { font-weight: 700; }
+    .hidden { display: none !important; }
+
+    /* Shell & Navigation (top tab bar) */
+    .shell { min-height: 100vh; min-height: 100dvh; width: 100%; display: flex; flex-direction: column; }
+    .top-nav {
+      position: sticky; top: 0; z-index: 40; width: 100%;
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .top-nav-inner {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      max-width: 640px; margin: 0 auto; padding: 4px 10px 0;
+    }
+    .m-tab {
+      height: 44px; display: flex; align-items: center; justify-content: center;
+      font-size: 13px; color: var(--muted); position: relative;
+    }
+    .m-tab.active { color: var(--tab-active); font-weight: 600; }
+    .m-tab.active::after {
+      content: ""; position: absolute; bottom: 0; left: 22%; right: 22%;
+      height: 2.5px; border-radius: 3px 3px 0 0; background: var(--accent);
+    }
+
+    .sidebar { display: none; }
+    .main {
+      flex: 1; width: 100%; max-width: 640px; margin: 0 auto;
+      padding: 14px 14px calc(36px + env(safe-area-inset-bottom, 0px)); min-width: 0;
+    }
+    .grid-today, .grid-plan, .grid-insights, .grid-settings {
+      display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
+    }
+
+    @media (min-width: 900px) {
+      html, body { height: 100%; overflow: hidden; }
+      .shell { flex-direction: row; height: 100vh; overflow: hidden; }
+      .top-nav { display: none; }
+      .sidebar {
+        display: flex; flex-direction: column; justify-content: space-between;
+        position: fixed; top: 0; left: 0; bottom: 0; width: 220px;
+        background: var(--card); border-right: 1px solid var(--border);
+        padding: 28px 16px; z-index: 30;
+      }
+      .main {
+        margin-left: 220px; max-width: 1160px; height: 100vh;
+        padding: 28px 36px 36px; overflow-y: auto;
+      }
+      #view-today {
+        display: flex; flex-direction: column; height: calc(100vh - 64px);
+      }
+      .grid-today {
+        grid-template-columns: 356px minmax(0, 1fr); gap: 22px;
+        flex: 1; min-height: 0; align-items: stretch;
+      }
+      .today-right-card {
+        display: flex; flex-direction: column; min-height: 0; height: 100%;
+      }
+      .today-right-card .tl-body {
+        flex: 1; overflow-y: auto;
+      }
+      #sched-toggle { pointer-events: none; }
+      .caret { display: none; }
+      .grid-plan { grid-template-columns: 356px minmax(0, 1fr); gap: 22px; align-items: start; }
+      .grid-insights { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 22px; align-items: start; }
+      .grid-settings { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+    }
+    /* Mobile: schedule list expanded by default, scrollable so current block starts at top */
+    @media (max-width: 899px) {
+      .today-right-card.collapsed #timeline-list { display: none; }
+      .today-right-card.collapsed .tl-head { border-bottom: none; }
+      #timeline-list { max-height: 280px; overflow-y: auto; position: relative; }
+    }
+
+    .side-brand { font-size: 17px; font-weight: 600; letter-spacing: -0.03em; padding: 4px 12px 22px; }
+    .side-nav { display: flex; flex-direction: column; gap: 4px; }
+    .s-tab {
+      width: 100%; height: 42px; padding: 0 14px; border-radius: 12px;
+      border: 1px solid transparent; display: flex; align-items: center;
+      font-size: 14px; color: var(--muted);
+    }
+    .s-tab.active {
+      background: var(--btn-bg); border: var(--btn-border-w) solid var(--btn-border);
+      color: var(--btn-text); font-weight: 500; box-shadow: var(--shadow-sm);
+    }
+    .side-clock { padding: 16px 12px 0; border-top: 1px solid var(--hairline); }
+
+    /* Cards & Buttons */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; box-shadow: var(--shadow); min-width: 0;
+    }
+    .pad { padding: 16px 14px; }
+    .btn-primary {
+      background: var(--btn-bg); color: var(--btn-text);
+      border: var(--btn-border-w) solid var(--btn-border); font-weight: 500;
+      border-radius: 13px; height: 46px; padding: 0 16px; font-size: 14px;
+      box-shadow: var(--shadow-sm);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-sec {
+      background: var(--sec-bg); color: var(--sec-text);
+      border: 1px solid var(--sec-border); font-weight: 500;
+      border-radius: 13px; height: 46px; padding: 0 14px; font-size: 14px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 18px; color: var(--sec-text);
+    }
+    .btn-sm {
+      height: 38px; min-width: 40px; padding: 0 14px; border-radius: 12px; font-size: 13px; font-weight: 500;
+      background: var(--sec-bg); border: 1px solid transparent; color: var(--sec-text);
+      display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+    }
+    .btn-pill {
+      height: 34px; padding: 0 13px; border-radius: 999px; font-size: 12.5px; font-weight: 500;
+      background: var(--btn-bg); border: var(--btn-border-w) solid var(--btn-border); color: var(--btn-text);
+      box-shadow: var(--shadow-sm); white-space: nowrap;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .txt-btn {
+      min-height: 40px; min-width: 40px; padding: 0 8px; font-size: 12.5px; color: var(--muted);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    @media (hover: hover) {
+      .s-tab:hover { background: var(--sec-bg); color: var(--text); }
+      .btn-primary:hover:not(:disabled) { background: var(--btn-hover); }
+      .btn-sec:hover:not(:disabled) { filter: brightness(0.97); }
+      .btn-sm:hover { filter: brightness(0.97); }
+      .txt-btn:hover, .add-ghost:hover { color: var(--text); }
+      .sc-row:hover { background: var(--sec-bg); }
+    }
+    @media (min-width: 900px) {
+      .btn-primary, .btn-sec { height: 44px; font-size: 13.5px; }
+      .btn-icon { width: 36px; height: 36px; font-size: 16px; border-radius: 11px; }
+      .btn-sm { height: 34px; min-width: 0; padding: 0 12px; font-size: 12.5px; border-radius: 11px; }
+      .btn-pill { height: 30px; padding: 0 11px; font-size: 12px; }
+      .txt-btn { min-height: 32px; min-width: 0; font-size: 12px; padding: 0 6px; }
+    }
+
+    /* Form Controls (16px input text avoids iOS auto-zoom on focus) */
+    .row-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    .row-2 > div { min-width: 0; }
+    .label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+    .inp {
+      display: block; width: 100%; min-width: 0; height: 44px; padding: 0 13px;
+      font-size: 16px; background: var(--sec-bg); border: 1px solid transparent;
+      border-radius: 12px; outline: none; -webkit-appearance: none; appearance: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .inp:focus { background: var(--card); border-color: var(--accent); }
+    input[type="time"].inp { text-align: center; padding: 0 8px; }
+
+    /* Today */
+    .page-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px; flex-shrink: 0; padding: 0 2px;
+    }
+    .head-l { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+    .head-r { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .wk-label { font-size: 16px; padding-left: 6px; white-space: nowrap; }
+    .focus-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .focus-now { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    #today-clock { font-size: 17px; color: var(--text); }
+    .focus-chip {
+      display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 40px; padding: 0 12px;
+      border-radius: 12px; background: var(--sec-bg);
+    }
+    #focus-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    #focus-title { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    #focus-range { font-size: 12px; color: var(--sec-text); flex-shrink: 0; }
+    .tag {
+      font-size: 11px; color: var(--sec-text); background: var(--sec-bg);
+      padding: 1px 8px; border-radius: 999px; flex-shrink: 0;
+    }
+    .timer-digits {
+      font-size: 36px; font-weight: 300; line-height: 1.1; text-align: center;
+      margin: 18px 0 18px; letter-spacing: -0.03em;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .cond-btn {
+      height: 44px; border-radius: 13px; background: var(--sec-bg);
+      border: 1px solid transparent; color: var(--sec-text); font-size: 14px; font-weight: 500;
+    }
+    .cond-btn.active {
+      background: var(--btn-bg); border: var(--btn-border-w) solid var(--btn-border);
+      color: var(--btn-text); box-shadow: var(--shadow-sm);
+    }
+
+    /* Focus-card tasks: checkbox on the right (right-thumb reach) */
+    .task-item { display: flex; align-items: center; gap: 2px; }
+    .task-del {
+      width: 34px; height: 40px; flex-shrink: 0; font-size: 16px; color: var(--muted);
+      display: inline-flex; align-items: center; justify-content: center; opacity: 0.7;
+    }
+    .task-toggle {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      text-align: left; flex: 1; min-width: 0; min-height: 40px; padding-left: 2px;
+    }
+    .chk {
+      width: 22px; height: 22px; min-width: 22px; border-radius: 7px;
+      border: 1.5px solid var(--border); background: var(--card);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: all 0.14s ease;
+    }
+    .chk.on { background: var(--accent); border-color: var(--accent); }
+    .task-txt { font-size: 13.5px; line-height: 1.4; min-width: 0; }
+    .task-txt.done { text-decoration: line-through; color: var(--muted); }
+    .add-row { display: flex; justify-content: flex-end; margin-top: 2px; }
+    .add-ghost {
+      min-height: 36px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; color: var(--muted);
+      background: var(--sec-bg); display: inline-flex; align-items: center;
+    }
+    .add-form { display: flex; gap: 6px; margin-top: 4px; }
+    .add-form .btn-primary { flex-shrink: 0; padding: 0 16px; }
+
+    /* Compact schedule list */
+    .tl-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 10px 8px 16px; border-bottom: 1px solid var(--hairline); flex-shrink: 0;
+    }
+    #sched-toggle {
+      flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 10px; text-align: left;
+    }
+    .sched-name { font-size: 14px; font-weight: 500; flex-shrink: 0; }
+    .sched-meta { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+    .caret { width: 22px; height: 22px; color: var(--sec-text); flex-shrink: 0; margin-left: auto; transition: transform 0.2s ease; }
+    .caret.open { transform: rotate(180deg); }
+    .tl-body { padding: 6px 8px 10px; position: relative; }
+    .sc-row {
+      display: grid; grid-template-columns: 8px auto minmax(0, 1fr) auto; align-items: center; gap: 10px;
+      width: 100%; min-height: 42px; padding: 0 10px; border-radius: 12px; text-align: left;
+    }
+    .sc-row.sel { background: var(--sec-bg); }
+    .sc-row.past { opacity: 0.5; }
+    .sc-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .sc-time { font-size: 11.5px; color: var(--muted); }
+    .sc-name { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sc-meta { font-size: 11.5px; color: var(--muted); }
+
+    /* Weekly */
+    .seg {
+      display: inline-flex; background: var(--card); border: 1px solid var(--border);
+      border-radius: 13px; padding: 3px; gap: 2px; box-shadow: var(--shadow-sm);
+    }
+    .seg-btn { height: 34px; padding: 0 13px; border-radius: 10px; border: 1px solid transparent; font-size: 12.5px; color: var(--muted); }
+    .seg-btn.active { background: var(--btn-bg); border: var(--btn-border-w) solid var(--btn-border); color: var(--btn-text); font-weight: 500; }
+    @media (min-width: 900px) { .seg-btn { height: 30px; padding: 0 12px; font-size: 12px; border-radius: 9px; } }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 10px 10px; box-shadow: var(--shadow); min-width: 0; text-align: center;
+    }
+    .week-wrap {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; box-shadow: var(--shadow); overflow: hidden;
+    }
+    .week-head, .week-body { display: grid; grid-template-columns: 40px repeat(3, minmax(0, 1fr)); }
+    @media (min-width: 900px) {
+      .week-head, .week-body { grid-template-columns: 42px repeat(7, minmax(0, 1fr)); }
+    }
+    .week-head { border-bottom: 1px solid var(--hairline); }
+    .week-day-h {
+      padding: 6px 2px; border-left: 1px solid var(--hairline);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .week-day-n {
+      display: flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px; border-radius: 50%; font-size: 12px;
+    }
+    .week-day-n.today { background: var(--accent); color: #FFFFFF; font-weight: 600; }
+    .week-tcell { height: var(--wpx); padding: 4px 6px 0 0; text-align: right; font-size: 10.5px; color: var(--muted); border-bottom: 1px solid var(--hairline); }
+    .week-col { position: relative; border-left: 1px solid var(--hairline); min-width: 0; }
+    .week-hline { height: var(--wpx); border-bottom: 1px solid var(--hairline); }
+    .week-blk {
+      position: absolute; border-radius: 8px; padding: 2px 3px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      z-index: 5; line-height: 1.2; min-height: 24px;
+    }
+    .now-line { position: absolute; left: 0; right: 0; height: 1.5px; background: var(--accent); z-index: 8; pointer-events: none; }
+    .now-line::before { content: ""; position: absolute; left: -3.5px; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+    /* Calendar & Settings */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; }
+    .cal-day {
+      height: 44px; border-radius: 12px; border: 1px solid transparent;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px;
+    }
+    .cal-day.sel { background: var(--btn-bg); border: var(--btn-border-w) solid var(--btn-border); color: var(--btn-text); font-weight: 600; box-shadow: var(--shadow-sm); }
+    .cal-day.today:not(.sel) { background: var(--sec-bg); font-weight: 600; }
+    .theme-card {
+      padding: 10px 8px; border-radius: 15px; border: 1px solid var(--border);
+      background: var(--card); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+    }
+    .theme-card.active { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent); }
+    .theme-prev { width: 100%; height: 40px; border-radius: 10px; padding: 6px; display: flex; align-items: flex-end; justify-content: space-between; border: 1px solid rgba(0,0,0,0.04); }
+    .swatch-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: 100%; place-items: center; }
+    .swatch { width: 100%; max-width: 40px; min-width: 34px; aspect-ratio: 1 / 1; border-radius: 50%; border: 2px solid transparent; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.04); }
+    .swatch.active { border-color: var(--text); transform: scale(1.06); }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cat-chip {
+      height: 40px; padding: 0 13px; border-radius: 12px; border: 1px solid transparent;
+      background: var(--sec-bg); display: inline-flex; align-items: center; gap: 6px; font-size: 13px;
+    }
+    .cat-chip.active { background: var(--btn-bg); border: var(--btn-border-w) solid var(--btn-border); color: var(--btn-text); font-weight: 500; box-shadow: var(--shadow-sm); }
+    .list-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 2px 0; border-bottom: 1px solid var(--hairline); min-height: 44px;
+    }
+    .list-row:last-child { border-bottom: none; }
+    @media (min-width: 900px) { .list-row { min-height: 0; padding: 8px 0; } }
+
+    /* Modal & Toast (mobile: bottom sheet) */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 200; background: rgba(30, 22, 24, 0.28);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      display: flex; align-items: flex-end; justify-content: center; padding: 0;
+    }
+    .modal-box {
+      width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 22px 22px 0 0; padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+      max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain;
+      box-shadow: 0 20px 48px -12px rgba(30, 20, 22, 0.22);
+    }
+    @media (min-width: 640px) {
+      .modal-bg { align-items: center; padding: 12px; }
+      .modal-box { border-radius: 24px; padding: 20px 18px; }
+    }
+    .modal-close {
+      min-height: 40px; min-width: 52px; padding: 0 8px; margin-right: -8px; font-size: 13px; color: var(--muted);
+    }
+    .toast-wrap {
+      position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+      z-index: 300; display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+    }
+    .toast {
+      background: var(--toast-bg); color: var(--toast-text);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Mobile Sticky Top Navigation -->
+    <nav class="top-nav" aria-label="메인 메뉴">
+      <div class="top-nav-inner">
+        <button type="button" class="m-tab active" data-tab="today">오늘</button>
+        <button type="button" class="m-tab" data-tab="week">주간</button>
+        <button type="button" class="m-tab" data-tab="plan">계획</button>
+        <button type="button" class="m-tab" data-tab="insights">분석</button>
+        <button type="button" class="m-tab" data-tab="settings">설정</button>
+      </div>
+    </nav>
+
+    <!-- Desktop Fixed Left Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="side-brand">Dayflow</div>
+        <div class="side-nav">
+          <button type="button" class="s-tab active" data-tab="today">오늘</button>
+          <button type="button" class="s-tab" data-tab="week">주간</button>
+          <button type="button" class="s-tab" data-tab="plan">계획</button>
+          <button type="button" class="s-tab" data-tab="insights">분석</button>
+          <button type="button" class="s-tab" data-tab="settings">설정</button>
+        </div>
+      </div>
+      <div class="side-clock">
+        <div id="side-date" style="font-size:12px; color:var(--muted);"></div>
+        <div id="side-clock" class="mono w300" style="font-size:22px; margin-top:2px;"></div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <!-- TAB 1: 오늘 -->
+      <section id="view-today">
+        <div class="page-head">
+          <h1 id="today-date" class="w500" style="font-size:16px; margin:0; padding-left:4px;"></h1>
+          <div class="head-r">
+            <button type="button" id="btn-go-today" class="btn-pill hidden">오늘로</button>
+            <button type="button" id="btn-prev-day" class="btn-icon" aria-label="이전 날">‹</button>
+            <button type="button" id="btn-next-day" class="btn-icon" aria-label="다음 날">›</button>
+          </div>
+        </div>
+
+        <div class="grid-today">
+          <div style="display:flex; flex-direction:column; gap:12px; min-width:0;">
+            <!-- Focus Card: what is happening right now -->
+            <div class="card pad">
+              <div class="focus-head">
+                <div class="focus-now">
+                  <span id="today-clock" class="mono"></span>
+                  <span id="focus-tag" class="tag hidden"></span>
+                </div>
+                <button type="button" id="focus-chip" class="focus-chip">
+                  <span id="focus-dot"></span>
+                  <span id="focus-title"></span>
+                  <span id="focus-range" class="mono"></span>
+                </button>
+              </div>
+              <div id="focus-timer" class="mono timer-digits">00:00:00</div>
+              <div class="grid-3">
+                <button type="button" id="btn-partial" class="btn-sec">여기까지</button>
+                <button type="button" id="btn-mid" class="btn-primary">시작</button>
+                <button type="button" id="btn-right" class="btn-sec">5분만</button>
+              </div>
+              <div id="focus-tasks-wrap" class="hidden" style="margin-top:16px; padding-top:6px; border-top:1px solid var(--hairline);">
+                <div id="focus-tasks"></div>
+                <div id="focus-add"></div>
+              </div>
+            </div>
+
+            <!-- Condition Card -->
+            <div class="card pad">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <span class="w500" style="font-size:14px;">현재 컨디션</span>
+                <span id="cond-latest" class="mono" style="font-size:11.5px; color:var(--muted);"></span>
+              </div>
+              <div class="grid-3">
+                <button type="button" class="cond-btn" data-cond="low">소진</button>
+                <button type="button" class="cond-btn" data-cond="mid">보통</button>
+                <button type="button" class="cond-btn" data-cond="high">여유</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full schedule (collapsed on mobile) -->
+          <div id="sched-card" class="card today-right-card">
+            <div class="tl-head">
+              <button type="button" id="sched-toggle">
+                <span class="sched-name">전체 일정</span>
+                <span id="today-total" class="mono sched-meta"></span>
+                <svg id="sched-caret" class="caret" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 8l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button type="button" id="btn-add-block" class="btn-sm">+ 추가</button>
+            </div>
+            <div id="timeline-list" class="tl-body"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 주간 -->
+      <section id="view-week" class="hidden">
+        <div class="page-head">
+          <span id="week-label" class="wk-label w500"></span>
+          <div class="head-r">
+            <button type="button" id="btn-week-today" class="btn-sm">이번 주</button>
+            <button type="button" id="btn-week-prev" class="btn-icon" aria-label="이전">‹</button>
+            <button type="button" id="btn-week-next" class="btn-icon" aria-label="다음">›</button>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div class="kpi-card">
+            <div style="font-size:11.5px; color:var(--muted);">계획 시간</div>
+            <div id="wk-plan" class="mono w500" style="font-size:15px; margin-top:3px;">0시간</div>
+          </div>
+          <div class="kpi-card">
+            <div style="font-size:11.5px; color:var(--muted);">실천 시간</div>
+            <div id="wk-actual" class="mono w500" style="font-size:15px; margin-top:3px;">0시간</div>
+          </div>
+          <div class="kpi-card">
+            <div style="font-size:11.5px; color:var(--muted);">실천율</div>
+            <div id="wk-rate" class="mono w500" style="font-size:15px; margin-top:3px;">0%</div>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; font-size:11.5px; color:var(--muted); margin-bottom:8px; padding:0 2px;">
+          <div style="display:flex; gap:12px;">
+            <span style="display:inline-flex; align-items:center; gap:5px;">
+              <span style="width:10px; height:10px; border-radius:3px; border:1px dashed var(--muted); background:var(--sec-bg);"></span>계획
+            </span>
+            <span style="display:inline-flex; align-items:center; gap:5px;">
+              <span style="width:10px; height:10px; border-radius:3px; background:var(--accent); opacity:0.7;"></span>실천
+            </span>
+          </div>
+          <div class="seg">
+            <button type="button" class="seg-btn active" data-wmode="compare">계획 vs 실천</button>
+            <button type="button" class="seg-btn" data-wmode="plan">계획만</button>
+          </div>
+        </div>
+
+        <div class="week-wrap">
+          <div id="week-head" class="week-head"></div>
+          <div id="week-body" class="week-body"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 계획 -->
+      <section id="view-plan" class="hidden">
+        <div class="grid-plan">
+          <div class="card pad">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+              <span id="plan-month-title" class="mono w500" style="font-size:15px;"></span>
+              <div class="head-r">
+                <button type="button" id="btn-prev-month" class="btn-icon" aria-label="이전 달">‹</button>
+                <button type="button" id="btn-next-month" class="btn-icon" aria-label="다음 달">›</button>
+              </div>
+            </div>
+            <div class="cal-grid" style="font-size:11.5px; color:var(--muted); margin-bottom:4px;">
+              <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+            </div>
+            <div id="plan-cal" class="cal-grid"></div>
+          </div>
+
+          <div class="card pad">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+              <span id="plan-list-title" class="w500" style="font-size:14.5px;"></span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" id="btn-plan-all" class="btn-sm hidden">전체</button>
+                <button type="button" id="btn-open-ev" class="btn-sm">+ 일정 추가</button>
+              </div>
+            </div>
+            <div id="plan-events"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: 분석 -->
+      <section id="view-insights" class="hidden">
+        <div class="card pad" style="margin-bottom:12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+            <div>
+              <div style="font-size:12px; color:var(--muted);">오늘 실천 점수</div>
+              <div id="score-today" class="mono w500" style="font-size:22px; margin-top:2px; color:var(--accent);">0점</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:12px; color:var(--muted);">이번 주 누적</div>
+              <div id="score-week" class="mono w500" style="font-size:17px; margin-top:4px;">0점</div>
+            </div>
+          </div>
+          <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--hairline); font-size:11.5px; color:var(--muted);">
+            완료 +5점 · 여기까지 +3점 · 5분만 달성 +2점
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div class="kpi-card">
+            <div style="font-size:11.5px; color:var(--muted);">오늘 실제 기록</div>
+            <div id="kpi-actual" class="mono w500" style="font-size:15px; margin-top:3px;">0분</div>
+          </div>
+          <div class="kpi-card">
+            <div style="font-size:11.5px; color:var(--muted);">완료한 할 일</div>
+            <div id="kpi-tasks" class="mono w500" style="font-size:15px; margin-top:3px;">0개</div>
+          </div>
+          <div class="kpi-card">
+            <div style="font-size:11.5px; color:var(--muted);">주간 실천율</div>
+            <div id="kpi-wkrate" class="mono w500" style="font-size:15px; margin-top:3px;">0%</div>
+          </div>
+        </div>
+
+        <div class="grid-insights">
+          <div class="card pad">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+              <span id="cond-chart-title" class="w500" style="font-size:14.5px;">컨디션 흐름</span>
+              <span id="cond-count" class="mono" style="font-size:11.5px; color:var(--muted);"></span>
+            </div>
+            <div style="background:var(--sec-bg); border-radius:12px; padding:12px;">
+              <svg id="cond-svg" viewBox="0 0 340 130" style="width:100%; height:auto; display:block;"></svg>
+            </div>
+          </div>
+          <div class="card pad">
+            <div id="cond-log-title" class="w500" style="font-size:14.5px; margin-bottom:4px;">컨디션 기록</div>
+            <div id="cond-logs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: 설정 -->
+      <section id="view-settings" class="hidden">
+        <div class="grid-settings">
+          <div class="card pad" style="display:flex; flex-direction:column; gap:16px;">
+            <div>
+              <div class="w500" style="font-size:14.5px; margin-bottom:10px;">테마</div>
+              <div class="grid-3">
+                <button type="button" class="theme-card" data-theme-set="pink-white">
+                  <div class="theme-prev" style="background:#FCECEE;">
+                    <span style="width:54%; height:14px; border-radius:5px; background:#FFFFFF; border:1.5px solid #F2B8BE;"></span>
+                    <span style="width:10px; height:10px; border-radius:50%; background:#F28B8B;"></span>
+                  </div>
+                  <span class="w500" style="font-size:11.5px;">베이비 핑크<br>· 화이트</span>
+                </button>
+                <button type="button" class="theme-card" data-theme-set="pink-blush">
+                  <div class="theme-prev" style="background:#FCECEE;">
+                    <span style="width:54%; height:14px; border-radius:5px; background:#F9D5DA; border:1px solid #F2C0C7;"></span>
+                    <span style="width:10px; height:10px; border-radius:50%; background:#E88488;"></span>
+                  </div>
+                  <span class="w500" style="font-size:11.5px;">베이비 핑크<br>· 블러시</span>
+                </button>
+                <button type="button" class="theme-card" data-theme-set="sage">
+                  <div class="theme-prev" style="background:#F6F6F3;">
+                    <span style="width:54%; height:14px; border-radius:5px; background:#355342;"></span>
+                    <span style="width:10px; height:10px; border-radius:50%; background:#EBF0EC; border:1px solid #355342;"></span>
+                  </div>
+                  <span class="w500" style="font-size:11.5px;">세이지 그린</span>
+                </button>
+              </div>
+            </div>
+
+            <div style="padding-top:14px; border-top:1px solid var(--hairline);">
+              <div class="w500" style="font-size:14.5px; margin-bottom:10px;">데이터 초기화</div>
+              <button type="button" id="btn-reset-ask" class="btn-sec" style="width:100%;">전체 데이터 초기화</button>
+              <div id="reset-box" class="hidden" style="display:flex; gap:8px; margin-top:8px;">
+                <button type="button" id="btn-reset-yes" class="btn-primary" style="flex:1;">초기화 확인</button>
+                <button type="button" id="btn-reset-no" class="btn-sec" style="flex:1;">취소</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card pad">
+            <div class="w500" style="font-size:14.5px; margin-bottom:6px;">카테고리 관리</div>
+            <div id="cat-list" style="margin-bottom:12px;"></div>
+            <form id="cat-form" style="padding-top:12px; border-top:1px solid var(--hairline); display:flex; flex-direction:column; gap:12px;">
+              <input type="hidden" id="cf-id" />
+              <input type="text" id="cf-name" class="inp" placeholder="카테고리 이름" maxlength="12" required />
+              <div id="cf-swatches" class="swatch-grid"></div>
+              <div style="display:flex; gap:8px;">
+                <button type="submit" id="cf-submit" class="btn-primary" style="flex:1;">+ 카테고리 추가</button>
+                <button type="button" id="cf-cancel" class="btn-sec hidden">취소</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Block Add/Edit -->
+  <div id="modal-block" class="modal-bg hidden">
+    <div class="modal-box">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+        <span id="mb-title" class="w500" style="font-size:15.5px;">일정 추가</span>
+        <button type="button" id="mb-close" class="modal-close">닫기</button>
+      </div>
+      <form id="block-form" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="hidden" id="bf-id" />
+        <input type="hidden" id="bf-cat" />
+        <div>
+          <label class="label" for="bf-title">제목 (비워두면 카테고리명 표시)</label>
+          <input type="text" id="bf-title" class="inp" placeholder="예: 근무, 자유 일정" maxlength="20" />
+        </div>
+        <div>
+          <span class="label">카테고리</span>
+          <div id="bf-chips" class="chip-wrap"></div>
+        </div>
+        <div class="row-2">
+          <div><label class="label" for="bf-start">시작 시각</label><input type="time" id="bf-start" class="inp mono" required /></div>
+          <div><label class="label" for="bf-end">종료 시각</label><input type="time" id="bf-end" class="inp mono" required /></div>
+        </div>
+        <label style="display:flex; align-items:center; gap:10px; min-height:46px; padding:0 14px; border:1px solid var(--border); border-radius:12px; cursor:pointer;">
+          <input type="checkbox" id="bf-fixed" style="width:20px; height:20px; accent-color:var(--accent);" />
+          <span>고정 일정 (굵게 표시)</span>
+        </label>
+        <div style="display:flex; gap:10px;">
+          <button type="button" id="bf-delete" class="btn-sec hidden">삭제</button>
+          <button type="submit" class="btn-primary" style="margin-left:auto; min-width:120px;">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Weekly Actual Edit -->
+  <div id="modal-actual" class="modal-bg hidden">
+    <div class="modal-box">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+        <span id="ma-title" class="w500" style="font-size:15.5px;">실천 기록</span>
+        <button type="button" id="ma-close" class="modal-close">닫기</button>
+      </div>
+      <div id="ma-plan" class="mono" style="font-size:12px; color:var(--muted); background:var(--sec-bg); padding:10px 12px; border-radius:10px; margin-bottom:12px;"></div>
+      <form id="actual-form" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="hidden" id="af-date" />
+        <input type="hidden" id="af-id" />
+        <div>
+          <span class="label">상태</span>
+          <div class="grid-3">
+            <button type="button" class="cond-btn astat-btn" data-astat="todo">미완료</button>
+            <button type="button" class="cond-btn astat-btn" data-astat="partial">부분 완료</button>
+            <button type="button" class="cond-btn astat-btn" data-astat="done">완료</button>
+          </div>
+        </div>
+        <div id="af-times" class="row-2">
+          <div><label class="label" for="af-start">실제 시작</label><input type="time" id="af-start" class="inp mono" /></div>
+          <div><label class="label" for="af-dur">실제 시간(분)</label><input type="number" id="af-dur" class="inp mono" min="5" max="720" step="5" inputmode="numeric" /></div>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">저장</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Monthly Event Add/Edit -->
+  <div id="modal-ev" class="modal-bg hidden">
+    <div class="modal-box">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+        <span id="me-title" class="w500" style="font-size:15.5px;">월간 일정 추가</span>
+        <button type="button" id="me-close" class="modal-close">닫기</button>
+      </div>
+      <form id="ev-form" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="hidden" id="ev-id" />
+        <div><label class="label" for="ev-title">일정</label><input type="text" id="ev-title" class="inp" placeholder="일정 이름" required /></div>
+        <div class="row-2">
+          <div><label class="label" for="ev-date">날짜</label><input type="date" id="ev-date" class="inp mono" required /></div>
+          <div><label class="label" for="ev-cat">카테고리</label><select id="ev-cat" class="inp"></select></div>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; margin-top:4px;">저장</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-wrap" class="toast-wrap"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'dayflow_v27';
+      const THEMES = ['pink-white', 'pink-blush', 'sage'];
+      const NEUTRAL_COLOR = '#B8AEB0';
+      const PALETTE = [
+        '#FF81B1', '#FAADC2', '#AEACFF', '#D5CBFA',
+        '#2A68B6', '#88BBFF', '#BFE3F8', '#50A679',
+        '#A9CDA7', '#CEDF97', '#FF8A8A', '#F2B2C6'
+      ];
+      const DEFAULT_CATS = [
+        { id: 'comhwal',  name: '컴활', color: '#AEACFF' },
+        { id: 'lang',     name: '어학', color: '#50A679' },
+        { id: 'ncs',      name: 'NCS',  color: '#2A68B6' },
+        { id: 'rest',     name: '휴식', color: '#A9CDA7' },
+        { id: 'personal', name: '개인', color: '#88BBFF' },
+        { id: 'etc',      name: '기타', color: '#FAADC2' }
+      ];
+      const DEFAULT_EVENTS = [
+        { id: 'e1', date: '2026-12-15', catId: 'comhwal', title: '컴활 1급 실기' },
+        { id: 'e2', date: '2026-12-20', catId: 'lang',    title: '토익스피킹' },
+        { id: 'e3', date: '2026-12-27', catId: 'lang',    title: 'TOEIC' },
+        { id: 'e4', date: '2027-01-04', catId: 'ncs',     title: 'NCS 집중 전환' },
+        { id: 'e5', date: '2027-04-17', catId: 'etc',     title: '정보처리기사 실기' }
+      ];
+
+      // Safe localStorage wrapper with in-memory fallback for sandboxed iframes
+      const memStore = {};
+      const safeStorage = {
+        get(k) {
+          try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; }
+        },
+        set(k, v) {
+          memStore[k] = v;
+          try { window.localStorage.setItem(k, v); } catch (e) {}
+        },
+        remove(k) {
+          delete memStore[k];
+          try { window.localStorage.removeItem(k); } catch (e) {}
+        }
+      };
+
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const dateKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const getTodayKey = () => dateKey(new Date());
+      const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+      const addDays = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; };
+      const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+      const minToTime = m => { const c = ((Math.round(m) % 1440) + 1440) % 1440; return `${String(Math.floor(c / 60)).padStart(2, '0')}:${String(c % 60).padStart(2, '0')}`; };
+      const timeToMin = s => { if (!s || !s.includes(':')) return 540; const [h, m] = s.split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+      const fmtDur = m => { const v = Math.max(0, Math.round(m)); if (v < 60) return `${v}분`; const h = Math.floor(v / 60), r = v % 60; return r ? `${h}시간 ${r}분` : `${h}시간`; };
+      const fmtTimer = s => `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      const fmtMinAsTimer = m => { const v = Math.max(0, Math.round(m)); return `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}:00`; };
+      const hexRgba = (hex, a) => {
+        const c = (hex || '#AEACFF').replace('#', '');
+        return `rgba(${parseInt(c.slice(0, 2), 16) || 174},${parseInt(c.slice(2, 4), 16) || 172},${parseInt(c.slice(4, 6), 16) || 255},${a})`;
+      };
+
+      function toast(msg) {
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        $('toast-wrap').appendChild(el);
+        setTimeout(() => el.remove(), 1800);
+      }
+
+      // Generate clean default schedule by day of week (never auto-completed)
+      function buildDefaultBlocks(k) {
+        const dow = parseKey(k).getDay();
+        const mk = (i, catId, title, s, e, fixed, tasks) => ({
+          id: `${k}_${i}`,
+          catId,
+          title,
+          startMin: s,
+          endMin: e,
+          fixed,
+          status: 'todo',
+          actualStartMin: null,
+          actualDurationMin: 0,
+          tasks: tasks.map((t, ti) => ({ id: `${k}_${i}_t${ti}`, text: t, done: false }))
+        });
+
+        if (dow === 0 || dow === 6) {
+          return [
+            mk(1, 'rest', '', 630, 690, false, ['충분한 수면·휴식']),
+            mk(2, 'rest', '', 840, 930, false, ['가벼운 산책·커피']),
+            mk(3, 'rest', '', 1020, 1110, false, ['자유 휴식']),
+            mk(4, 'rest', '', 1200, 1230, false, ['다음 주 첫 할 일 정하기'])
+          ];
+        }
+        // Commute 07:00-08:00, work starts 08:00 (Fri included)
+        if (dow === 5) {
+          return [
+            mk(1, null, '통근', 420, 480, true, []),
+            mk(2, null, '근무', 480, 720, true, ['오전 근무 마무리']),
+            mk(3, 'comhwal', '', 810, 930, false, ['실기 기출 복습']),
+            mk(4, 'rest', '', 960, 1050, false, ['오후 휴식'])
+          ];
+        }
+        // Mon-Thu: 11:30-13:00 left open as a gap slot
+        return [
+          mk(1, null, '통근', 420, 480, true, []),
+          mk(2, null, '근무', 480, 690, true, ['오전 업무']),
+          mk(3, null, '근무', 780, 1080, true, ['오후 업무']),
+          mk(4, 'comhwal', '', 1140, 1230, false, ['엑셀 함수 정리']),
+          mk(5, 'comhwal', '', 1250, 1320, false, ['액세스 기출 1회'])
+        ];
+      }
+
+      // Previous defaults (09:00 start). Used only to recognise days that were auto-generated
+      // and never edited, so they can be regenerated with the new defaults.
+      function buildLegacyBlocks(k) {
+        const dow = parseKey(k).getDay();
+        const mk = (i, catId, title, s, e, fixed, tasks) => ({
+          id: `${k}_${i}`, catId, title, startMin: s, endMin: e, fixed,
+          status: 'todo', actualStartMin: null, actualDurationMin: 0,
+          tasks: tasks.map((t, ti) => ({ id: `${k}_${i}_t${ti}`, text: t, done: false }))
+        });
+        if (dow === 0 || dow === 6) {
+          return [
+            mk(1, 'rest', '', 630, 690, false, ['충분한 수면·휴식']),
+            mk(2, 'rest', '', 840, 930, false, ['가벼운 산책·커피']),
+            mk(3, 'rest', '', 1020, 1110, false, ['자유 휴식']),
+            mk(4, 'rest', '', 1200, 1230, false, ['다음 주 첫 할 일 정하기'])
+          ];
+        }
+        if (dow === 5) {
+          return [
+            mk(1, null, '근무', 480, 720, true, ['오전 근무 마무리']),
+            mk(2, 'comhwal', '', 810, 930, false, ['실기 기출 복습']),
+            mk(3, 'rest', '', 960, 1050, false, ['오후 휴식'])
+          ];
+        }
+        return [
+          mk(1, null, '근무', 540, 690, true, ['오전 업무']),
+          mk(2, null, '근무', 780, 1080, true, ['오후 업무']),
+          mk(3, 'comhwal', '', 1140, 1230, false, ['엑셀 함수 정리']),
+          mk(4, 'comhwal', '', 1250, 1320, false, ['액세스 기출 1회'])
+        ];
+      }
+
+      function defaultState() {
+        return {
+          schemaVer: 2,
+          theme: 'pink-white',
+          categories: JSON.parse(JSON.stringify(DEFAULT_CATS)),
+          schedules: {},
+          condLogs: [],
+          events: JSON.parse(JSON.stringify(DEFAULT_EVENTS))
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = safeStorage.get(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const p = JSON.parse(raw);
+          if (!p || !Array.isArray(p.categories) || !p.categories.length) return defaultState();
+          if (!THEMES.includes(p.theme)) p.theme = 'pink-white';
+          if (!p.schemaVer || p.schemaVer < 2) {
+            const sig = arr => JSON.stringify((arr || []).map(b => [b.id, b.catId, b.title, b.startMin, b.endMin, !!b.fixed, b.status, b.actualDurationMin, (b.tasks || []).map(t => [t.id, t.text, !!t.done])]));
+            Object.keys(p.schedules || {}).forEach(k => {
+              if (sig(p.schedules[k]) === sig(buildLegacyBlocks(k))) delete p.schedules[k];
+            });
+            p.schemaVer = 2;
+          }
+          return p;
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      const saveState = () => safeStorage.set(STORAGE_KEY, JSON.stringify(state));
+
+      let activeTab = 'today';
+      let viewKey = getTodayKey();
+      let selBlockId = null;
+      let manualSel = false;      // true once the person picked a block by hand (stops auto-advance)
+      let schedOpen = true;       // mobile: full schedule list expanded by default
+      let needSchedScroll = true;
+      let addTaskBid = null;
+      let weekAnchor = new Date();
+      let weekMode = 'compare';
+      let planYear = new Date().getFullYear();
+      let planMonth = new Date().getMonth() + 1;
+      let planDay = null;
+      let afStatus = 'done';
+      let pickedColor = PALETTE[0];
+
+      // Timer strictly bound to both date (todayKey) and blockId
+      const timer = {
+        running: false,
+        paused: false,
+        sec: 0,
+        startM: null,
+        date: null,
+        blockId: null,
+        fiveMin: false,
+        fiveMinNotified: false,
+        id: null
+      };
+
+      function resetTimerState() {
+        clearInterval(timer.id);
+        timer.running = false;
+        timer.paused = false;
+        timer.sec = 0;
+        timer.startM = null;
+        timer.date = null;
+        timer.blockId = null;
+        timer.fiveMin = false;
+        timer.fiveMinNotified = false;
+        timer.id = null;
+      }
+
+      function getBlocks(k) {
+        if (!state.schedules[k]) {
+          state.schedules[k] = buildDefaultBlocks(k);
+          saveState();
+        }
+        return state.schedules[k].sort((a, b) => a.startMin - b.startMin);
+      }
+      const getCat = id => state.categories.find(c => c.id === id) || state.categories[0];
+      const getBlockMeta = b => {
+        if (!b.catId) return { name: b.title || '일정', color: NEUTRAL_COLOR };
+        const cat = state.categories.find(c => c.id === b.catId) || state.categories[0];
+        return { name: b.title || cat.name, color: cat.color };
+      };
+      const hasActual = b => (b.status === 'done' || b.status === 'partial') && Number(b.actualDurationMin) > 0;
+
+      function updateClocks() {
+        const now = new Date();
+        const days = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+        const t = minToTime(nowMin());
+        $('today-clock').textContent = t;
+        $('side-date').textContent = `${now.getMonth() + 1}월 ${now.getDate()}일 ${days[now.getDay()]}`;
+        $('side-clock').textContent = t;
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        ['today', 'week', 'plan', 'insights', 'settings'].forEach(t => {
+          $(`view-${t}`).classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.m-tab, .s-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        window.scrollTo(0, 0);
+        if (tab === 'today') { needSchedScroll = true; renderToday(); }
+        if (tab === 'week') renderWeek();
+        if (tab === 'plan') renderPlan();
+        if (tab === 'insights') renderInsights();
+        if (tab === 'settings') renderSettings();
+      }
+
+      // ===== TAB 1: TODAY =====
+      function pickDefault(blocks) {
+        if (!blocks.length) return null;
+        if (viewKey === getTodayKey()) {
+          if (timer.running && timer.date === viewKey && blocks.some(b => b.id === timer.blockId)) {
+            return timer.blockId;
+          }
+          const cur = nowMin();
+          const curB = blocks.find(b => b.startMin <= cur && cur < b.endMin);
+          if (curB) return curB.id;
+          const nextB = blocks.find(b => b.startMin > cur);
+          if (nextB) return nextB.id;
+          return blocks[blocks.length - 1].id;
+        }
+        return blocks[0].id;
+      }
+
+      function resetSelection() {
+        selBlockId = null; manualSel = false; addTaskBid = null; needSchedScroll = true;
+      }
+
+      function renderToday() {
+        updateClocks();
+        const todayK = getTodayKey();
+        const isToday = viewKey === todayK;
+        const d = parseKey(viewKey);
+        const days = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+        $('today-date').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 ${days[d.getDay()]}`;
+        $('btn-go-today').classList.toggle('hidden', isToday);
+
+        const blocks = getBlocks(viewKey);
+        if (!selBlockId || !blocks.some(b => b.id === selBlockId)) selBlockId = pickDefault(blocks);
+
+        const totalM = blocks.reduce((s, b) => s + Math.max(0, b.endMin - b.startMin), 0);
+        $('today-total').textContent = blocks.length ? `${blocks.length}개 · ${fmtDur(totalM)}` : '';
+        $('sched-card').classList.toggle('collapsed', !schedOpen);
+        $('sched-caret').classList.toggle('open', schedOpen);
+
+        renderTimer(blocks);
+        renderCondition();
+        renderSchedule(blocks);
+      }
+
+      const CHECK_SVG = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L4.8 8.5L9.5 3.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+      function renderTimer(blocks) {
+        const todayK = getTodayKey();
+        const isToday = viewKey === todayK;
+        const b = blocks.find(x => x.id === selBlockId);
+
+        if (!b) {
+          $('focus-dot').style.background = 'var(--muted)';
+          $('focus-title').textContent = '일정 없음';
+          $('focus-title').className = 'w400';
+          $('focus-tag').classList.add('hidden');
+          $('focus-range').textContent = '';
+          $('focus-timer').textContent = '00:00:00';
+          $('btn-partial').disabled = true;
+          $('btn-mid').textContent = '시작';
+          $('btn-mid').disabled = true;
+          $('btn-right').textContent = '5분만';
+          $('btn-right').disabled = true;
+          $('focus-tasks-wrap').classList.add('hidden');
+          return;
+        }
+
+        const meta = getBlockMeta(b);
+        $('focus-dot').style.background = meta.color;
+        $('focus-title').textContent = meta.name;
+        $('focus-title').className = b.fixed ? 'w700' : 'w500';
+        $('focus-range').textContent = `${minToTime(b.startMin)}–${minToTime(b.endMin)}`;
+
+        const isActiveTimerForThis = isToday && timer.running && timer.date === todayK && timer.blockId === b.id;
+
+        if (isToday) {
+          if (isActiveTimerForThis && timer.fiveMin) {
+            $('focus-tag').textContent = timer.sec >= 300 ? '5분 달성' : '5분만';
+          } else {
+            const cur = nowMin();
+            $('focus-tag').textContent = (b.startMin <= cur && cur < b.endMin) ? '지금' : (b.startMin > cur ? '예정' : '지난');
+          }
+          $('focus-tag').classList.remove('hidden');
+        } else {
+          $('focus-tag').classList.add('hidden');
+        }
+
+        if (isActiveTimerForThis) {
+          $('focus-timer').textContent = fmtTimer(timer.sec);
+          $('btn-mid').textContent = '완료';
+          $('btn-right').textContent = timer.paused ? '재개' : '일시정지';
+        } else {
+          $('focus-timer').textContent = hasActual(b) ? fmtMinAsTimer(b.actualDurationMin) : '00:00:00';
+          $('btn-mid').textContent = '시작';
+          $('btn-right').textContent = '5분만';
+        }
+
+        // Strictly disable timer action buttons on non-today dates
+        $('btn-partial').disabled = !isToday;
+        $('btn-mid').disabled = !isToday;
+        $('btn-right').disabled = !isToday;
+
+        // Tasks (checkbox on the right) + the single "add task" control
+        $('focus-tasks-wrap').classList.remove('hidden');
+        $('focus-tasks').innerHTML = (b.tasks || []).map(t => `
+          <div class="task-item">
+            <button type="button" class="task-del" data-del-task="${b.id}|${t.id}" aria-label="할 일 삭제">×</button>
+            <button type="button" class="task-toggle" data-tog-task="${b.id}|${t.id}">
+              <span class="task-txt ${t.done ? 'done' : ''}">${esc(t.text)}</span>
+              <span class="chk ${t.done ? 'on' : ''}">${t.done ? CHECK_SVG : ''}</span>
+            </button>
+          </div>
+        `).join('');
+
+        $('focus-add').innerHTML = addTaskBid === b.id
+          ? `<form data-task-form="${b.id}" class="add-form">
+               <input type="text" id="tin-${b.id}" class="inp" placeholder="할 일 입력" enterkeyhint="done" />
+               <button type="submit" class="btn-primary">추가</button>
+             </form>`
+          : `<div class="add-row"><button type="button" class="add-ghost" data-add-task="${b.id}">+ 할 일</button></div>`;
+        if (addTaskBid === b.id) $(`tin-${b.id}`)?.focus();
+      }
+
+      function renderCondition() {
+        const isToday = viewKey === getTodayKey();
+        const logs = state.condLogs.filter(l => l.date === viewKey);
+        const last = logs[logs.length - 1];
+        $('cond-latest').textContent = last ? `${last.time} · ${last.label} · ${logs.length}회` : '';
+        const key = last ? (last.level === 1 ? 'low' : last.level === 3 ? 'high' : 'mid') : '';
+        document.querySelectorAll('.cond-btn[data-cond]').forEach(b => {
+          b.classList.toggle('active', b.dataset.cond === key);
+          b.disabled = !isToday;
+        });
+      }
+
+      // Compact one-line-per-block list. Tap a row to make it the focus block.
+      function renderSchedule(blocks) {
+        const el = $('timeline-list');
+        if (!blocks.length) {
+          el.innerHTML = `<div style="padding:24px 0; text-align:center; color:var(--muted); font-size:13px;">등록된 일정이 없습니다</div>`;
+          return;
+        }
+        const todayK = getTodayKey();
+        const isToday = viewKey === todayK;
+        const cur = nowMin();
+        el.innerHTML = blocks.map(b => {
+          const meta = getBlockMeta(b);
+          const isTicking = timer.running && timer.date === todayK && timer.blockId === b.id;
+          const past = isToday && b.endMin <= cur && !isTicking;
+          const tasks = b.tasks || [];
+          const doneN = tasks.filter(t => t.done).length;
+          const metaTxt = (b.status === 'done' ? '✓ ' : '') + (tasks.length ? `${doneN}/${tasks.length}` : '');
+          return `
+            <button type="button" class="sc-row ${b.id === selBlockId ? 'sel' : ''} ${past ? 'past' : ''}" data-sel-block="${b.id}">
+              <span class="sc-dot" style="background:${meta.color};"></span>
+              <span class="sc-time mono">${minToTime(b.startMin)}–${minToTime(b.endMin)}</span>
+              <span class="sc-name ${b.fixed ? 'w700' : ''}">${esc(meta.name)}</span>
+              <span class="sc-meta mono">${metaTxt}</span>
+            </button>
+          `;
+        }).join('');
+
+        if (needSchedScroll && schedOpen) {
+          needSchedScroll = false;
+          requestAnimationFrame(() => {
+            if (!isToday) { el.scrollTop = 0; return; }
+            const target = blocks.find(b => b.endMin > cur) || blocks[blocks.length - 1];
+            const row = target && el.querySelector(`[data-sel-block="${target.id}"]`);
+            if (row) el.scrollTop = Math.max(0, row.offsetTop - 6);
+          });
+        }
+      }
+
+      function tickTimer() {
+        timer.sec++;
+        if (timer.fiveMin && !timer.fiveMinNotified && timer.sec >= 300) {
+          timer.fiveMinNotified = true;
+          const b = getBlocks(timer.date).find(x => x.id === timer.blockId);
+          if (b && !b.fiveMinDone) {
+            b.fiveMinDone = true;
+            saveState();
+            toast('5분 달성! +2점 · 계속 진행 중');
+          } else {
+            toast('5분 달성! 계속 진행 중');
+          }
+          if (activeTab === 'today' && viewKey === timer.date && selBlockId === timer.blockId) {
+            $('focus-tag').textContent = '5분 달성';
+          }
+        }
+        if (activeTab === 'today' && viewKey === timer.date && selBlockId === timer.blockId) {
+          $('focus-timer').textContent = fmtTimer(timer.sec);
+        }
+      }
+
+      function startTimer(fiveMin) {
+        const todayK = getTodayKey();
+        if (viewKey !== todayK) return;
+        const blocks = getBlocks(todayK);
+        if (!blocks.some(b => b.id === selBlockId)) return;
+
+        resetTimerState();
+        timer.running = true;
+        timer.paused = false;
+        timer.sec = 0;
+        timer.startM = nowMin();
+        timer.date = todayK;
+        timer.blockId = selBlockId;
+        timer.fiveMin = !!fiveMin;
+        timer.fiveMinNotified = false;
+        timer.id = setInterval(tickTimer, 1000);
+        if (timer.fiveMin) toast('5분만 시작!');
+        renderTimer(blocks);
+      }
+
+      function finishTimer(status) {
+        const todayK = getTodayKey();
+        if (viewKey !== todayK) return;
+        const b = getBlocks(todayK).find(x => x.id === selBlockId);
+        if (!b) return;
+        const isSameRunning = timer.running && timer.date === todayK && timer.blockId === b.id;
+        const dur = (isSameRunning && timer.sec > 0)
+          ? Math.max(1, Math.round(timer.sec / 60))
+          : Math.max(5, b.endMin - b.startMin);
+        const s = (isSameRunning && timer.startM !== null) ? timer.startM : b.startMin;
+        b.status = status;
+        b.actualStartMin = s;
+        b.actualDurationMin = dur;
+        resetTimerState();
+        saveState();
+        renderToday();
+        toast(status === 'done' ? '완료 기록됨 (+5점)' : '여기까지 기록됨 (+3점)');
+      }
+
+      // ===== TAB 2: WEEKLY =====
+      const isMobile = () => window.innerWidth < 900;
+      const getSunday = d => addDays(d, -d.getDay());
+
+      function calcBlockScore(b) {
+        let pts = 0;
+        if (b.status === 'done') pts += 5;
+        else if (b.status === 'partial') pts += 3;
+        if (b.fiveMinDone) pts += 2;
+        return pts;
+      }
+
+      function calcDayScore(k) {
+        return getBlocks(k).reduce((s, b) => s + calcBlockScore(b), 0);
+      }
+
+      function calcWeekScore(anchorDate) {
+        const start = getSunday(anchorDate);
+        let total = 0;
+        for (let i = 0; i < 7; i++) {
+          total += calcDayScore(dateKey(addDays(start, i)));
+        }
+        return total;
+      }
+
+      function calcWeekRate(anchorDate) {
+        const start = getSunday(anchorDate);
+        let planM = 0, actM = 0;
+        for (let i = 0; i < 7; i++) {
+          const k = dateKey(addDays(start, i));
+          getBlocks(k).forEach(b => {
+            planM += Math.max(0, b.endMin - b.startMin);
+            if (hasActual(b)) actM += b.actualDurationMin;
+          });
+        }
+        return planM ? Math.min(100, Math.round((actM / planM) * 100)) : 0;
+      }
+
+      function renderWeek() {
+        document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.wmode === weekMode));
+        const mobile = isMobile();
+        const count = mobile ? 3 : 7;
+        const start = mobile ? addDays(weekAnchor, -1) : getSunday(weekAnchor);
+        const dates = Array.from({ length: count }, (_, i) => addDays(start, i));
+        const dNames = ['일', '월', '화', '수', '목', '금', '토'];
+        const f = dates[0], l = dates[dates.length - 1];
+        $('week-label').textContent = `${f.getMonth() + 1}/${String(f.getDate()).padStart(2, '0')}(${dNames[f.getDay()]})–${l.getMonth() + 1}/${String(l.getDate()).padStart(2, '0')}(${dNames[l.getDay()]})`;
+
+        let planM = 0, actM = 0;
+        const todayK = getTodayKey();
+        const days = dates.map(d => {
+          const k = dateKey(d), blocks = getBlocks(k);
+          blocks.forEach(b => {
+            planM += Math.max(0, b.endMin - b.startMin);
+            if (hasActual(b)) actM += b.actualDurationMin;
+          });
+          return { d, k, isToday: k === todayK, blocks };
+        });
+
+        $('wk-plan').textContent = `${Math.round((planM / 60) * 10) / 10}시간`;
+        $('wk-actual').textContent = `${Math.round((actM / 60) * 10) / 10}시간`;
+        $('wk-rate').textContent = `${planM ? Math.min(100, Math.round((actM / planM) * 100)) : 0}%`;
+
+        $('week-head').innerHTML = `<div></div>` + days.map(x => `
+          <div class="week-day-h">
+            <div style="font-size:11px; color:var(--muted);">${dNames[x.d.getDay()]}</div>
+            <div class="week-day-n mono ${x.isToday ? 'today' : ''}">${x.d.getDate()}</div>
+          </div>
+        `).join('');
+
+        const SH = 6, EH = 23, PX = mobile ? 32 : 40, TH = (EH - SH) * PX;
+        let tCol = '<div>';
+        for (let h = SH; h < EH; h++) tCol += `<div class="week-tcell mono">${String(h).padStart(2, '0')}</div>`;
+        tCol += '</div>';
+
+        const cur = nowMin(), showNow = cur >= SH * 60 && cur <= EH * 60, nowTop = ((cur - SH * 60) / 60) * PX;
+        const cols = days.map(x => {
+          let lines = '';
+          for (let h = SH; h < EH; h++) lines += '<div class="week-hline"></div>';
+          const blks = x.blocks.map(b => {
+            const meta = getBlockMeta(b);
+            const pt = Math.max(0, ((b.startMin - SH * 60) / 60) * PX);
+            const ph = Math.max(24, ((b.endMin - b.startMin) / 60) * PX);
+            const pw = weekMode === 'compare' ? '45%' : '92%';
+            const fw = b.fixed ? '700' : '400';
+            let out = `<button type="button" class="week-blk" data-wk-edit="${x.k}|${b.id}" style="top:${pt}px; height:${ph}px; left:3%; width:${pw}; background:${hexRgba(meta.color, 0.14)}; border:1px dashed ${hexRgba(meta.color, 0.7)}; color:var(--text);"><span style="font-size:11px; font-weight:${fw}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(meta.name)}</span></button>`;
+            if (weekMode === 'compare' && hasActual(b)) {
+              const aStart = b.actualStartMin !== null ? b.actualStartMin : b.startMin;
+              const at = Math.max(0, ((aStart - SH * 60) / 60) * PX);
+              const ah = Math.max(24, (b.actualDurationMin / 60) * PX);
+              out += `<button type="button" class="week-blk" data-wk-edit="${x.k}|${b.id}" style="top:${at}px; height:${ah}px; left:52%; width:45%; background:${hexRgba(meta.color, 0.58)}; color:var(--text);"><span style="font-size:11px; font-weight:${fw}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(meta.name)}</span></button>`;
+            }
+            return out;
+          }).join('');
+          return `<div class="week-col" style="height:${TH}px;">${lines}${blks}${x.isToday && showNow ? `<div class="now-line" style="top:${nowTop}px;"></div>` : ''}</div>`;
+        }).join('');
+
+        $('week-body').innerHTML = tCol + cols;
+      }
+
+      // ===== TAB 3: PLAN =====
+      function renderPlan() {
+        $('plan-month-title').textContent = `${planYear}년 ${planMonth}월`;
+        const prefix = `${planYear}-${String(planMonth).padStart(2, '0')}`;
+        const mEvs = state.events.filter(e => e.date.startsWith(prefix));
+        const firstDow = new Date(planYear, planMonth - 1, 1).getDay();
+        const dim = new Date(planYear, planMonth, 0).getDate();
+        const todayK = getTodayKey();
+
+        let cal = '';
+        for (let i = 0; i < firstDow; i++) cal += '<div></div>';
+        for (let d = 1; d <= dim; d++) {
+          const dk = `${prefix}-${String(d).padStart(2, '0')}`;
+          const dots = mEvs.filter(e => e.date === dk).slice(0, 3).map(e => `<span style="width:5px; height:5px; border-radius:50%; background:${getCat(e.catId).color};"></span>`).join('');
+          cal += `<button type="button" class="cal-day mono ${planDay === d ? 'sel' : ''} ${dk === todayK ? 'today' : ''}" data-cal-day="${d}"><span>${d}</span><span style="display:flex; gap:2px; height:5px;">${dots}</span></button>`;
+        }
+        $('plan-cal').innerHTML = cal;
+
+        let list = mEvs;
+        if (planDay) {
+          const dk = `${prefix}-${String(planDay).padStart(2, '0')}`;
+          $('plan-list-title').textContent = `${planMonth}월 ${planDay}일`;
+          $('btn-plan-all').classList.remove('hidden');
+          list = mEvs.filter(e => e.date === dk);
+        } else {
+          $('plan-list-title').textContent = `${planMonth}월 일정`;
+          $('btn-plan-all').classList.add('hidden');
+        }
+        list = [...list].sort((a, b) => a.date.localeCompare(b.date));
+        $('plan-events').innerHTML = list.length ? list.map(e => {
+          const cat = getCat(e.catId);
+          return `
+            <div class="list-row">
+              <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                <span style="width:3px; height:26px; border-radius:2px; background:${cat.color}; flex-shrink:0;"></span>
+                <div style="min-width:0;"><div class="w500" style="font-size:13.5px;">${esc(e.title)}</div><div class="mono" style="font-size:11.5px; color:var(--muted);">${e.date.slice(5).replace('-', '/')} · ${esc(cat.name)}</div></div>
+              </div>
+              <div style="display:flex; flex-shrink:0;">
+                <button type="button" class="txt-btn" data-edit-ev="${e.id}">편집</button>
+                <button type="button" class="txt-btn" data-del-ev="${e.id}">삭제</button>
+              </div>
+            </div>
+          `;
+        }).join('') : `<div style="padding:20px 0; text-align:center; color:var(--muted); font-size:13px;">일정 없음</div>`;
+      }
+
+      // ===== TAB 4: INSIGHTS =====
+      function renderInsights() {
+        const todayK = getTodayKey();
+        const tb = getBlocks(todayK);
+        const actM = tb.reduce((s, b) => hasActual(b) ? s + b.actualDurationMin : s, 0);
+        const doneT = tb.reduce((s, b) => s + (b.tasks || []).filter(t => t.done).length, 0);
+        const logs = state.condLogs.filter(l => l.date === viewKey).sort((a, b) => a.minutes - b.minutes);
+
+        $('score-today').textContent = `${calcDayScore(todayK)}점`;
+        $('score-week').textContent = `${calcWeekScore(new Date())}점`;
+        $('kpi-actual').textContent = fmtDur(actM);
+        $('kpi-tasks').textContent = `${doneT}개`;
+        $('kpi-wkrate').textContent = `${calcWeekRate(new Date())}%`;
+
+        const vd = parseKey(viewKey);
+        const dateTag = viewKey === todayK ? '오늘' : `${vd.getMonth() + 1}월 ${vd.getDate()}일`;
+        $('cond-chart-title').textContent = `${dateTag} 컨디션 흐름`;
+        $('cond-log-title').textContent = `${dateTag} 컨디션 기록`;
+        $('cond-count').textContent = logs.length ? `${logs.length}건` : '';
+
+        const W = 340, H = 130, pL = 34, pR = 14, pT = 16, pB = 24, cW = W - pL - pR, cH = H - pT - pB;
+        const yF = lv => pT + cH - ((lv - 1) / 2) * cH;
+        const xF = m => pL + (Math.max(0, Math.min(1080, m - 360)) / 1080) * cW;
+        let svg = `
+          <text x="${pL - 6}" y="${yF(3) + 3}" font-size="10" fill="var(--muted)" text-anchor="end">여유</text>
+          <text x="${pL - 6}" y="${yF(2) + 3}" font-size="10" fill="var(--muted)" text-anchor="end">보통</text>
+          <text x="${pL - 6}" y="${yF(1) + 3}" font-size="10" fill="var(--muted)" text-anchor="end">소진</text>
+          <line x1="${pL}" y1="${yF(3)}" x2="${W - pR}" y2="${yF(3)}" stroke="var(--border)" />
+          <line x1="${pL}" y1="${yF(2)}" x2="${W - pR}" y2="${yF(2)}" stroke="var(--border)" />
+          <line x1="${pL}" y1="${yF(1)}" x2="${W - pR}" y2="${yF(1)}" stroke="var(--border)" />
+          <text x="${pL}" y="${H - 6}" font-size="10" fill="var(--muted)">06:00</text>
+          <text x="${pL + cW / 2}" y="${H - 6}" font-size="10" fill="var(--muted)" text-anchor="middle">15:00</text>
+          <text x="${W - pR}" y="${H - 6}" font-size="10" fill="var(--muted)" text-anchor="end">24:00</text>
+        `;
+        if (logs.length) {
+          const pts = logs.map(l => ({ x: xF(l.minutes), y: yF(l.level) }));
+          svg += `<path d="${pts.map((p, i) => `${i ? 'L' : 'M'} ${p.x} ${p.y}`).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2" />`;
+          svg += pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="var(--card)" stroke="var(--accent)" stroke-width="2" />`).join('');
+        } else {
+          svg += `<text x="${pL + cW / 2}" y="${pT + cH / 2 + 4}" font-size="12" fill="var(--muted)" text-anchor="middle">기록 없음</text>`;
+        }
+        $('cond-svg').innerHTML = svg;
+
+        $('cond-logs').innerHTML = logs.length ? [...logs].reverse().map(l => `
+          <div class="list-row">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="mono" style="font-size:12px; color:var(--muted);">${l.time}</span>
+              <span style="font-size:12.5px; padding:2px 9px; border-radius:7px; background:var(--sec-bg);">${l.label}</span>
+            </div>
+            <button type="button" class="txt-btn" data-del-cond="${l.id}">삭제</button>
+          </div>
+        `).join('') : `<div style="padding:20px 0; text-align:center; color:var(--muted); font-size:13px;">기록 없음</div>`;
+      }
+
+      // ===== TAB 5: SETTINGS =====
+      function renderSwatches() {
+        $('cf-swatches').innerHTML = PALETTE.map(hex => `
+          <button type="button" class="swatch ${hex === pickedColor ? 'active' : ''}" data-pick-color="${hex}" style="background:${hex};" aria-label="${hex}"></button>
+        `).join('');
+      }
+
+      function renderSettings() {
+        document.querySelectorAll('.theme-card').forEach(b => b.classList.toggle('active', b.dataset.themeSet === state.theme));
+        $('cat-list').innerHTML = state.categories.map(c => `
+          <div class="list-row">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="width:12px; height:12px; border-radius:50%; background:${c.color};"></span>
+              <span style="font-size:14px;">${esc(c.name)}</span>
+            </div>
+            <div style="display:flex;">
+              <button type="button" class="txt-btn" data-edit-cat="${c.id}">편집</button>
+              <button type="button" class="txt-btn" data-del-cat="${c.id}" ${state.categories.length <= 1 ? 'disabled' : ''}>삭제</button>
+            </div>
+          </div>
+        `).join('');
+        renderSwatches();
+      }
+
+      // ===== MODALS =====
+      function renderBlockChips(activeId) {
+        const val = activeId || '';
+        $('bf-cat').value = val;
+        const noneChip = `
+          <button type="button" class="cat-chip ${val === '' ? 'active' : ''}" data-pick-cat="">
+            <span style="width:8px; height:8px; border-radius:50%; background:${NEUTRAL_COLOR};"></span>없음
+          </button>
+        `;
+        $('bf-chips').innerHTML = noneChip + state.categories.map(c => `
+          <button type="button" class="cat-chip ${c.id === val ? 'active' : ''}" data-pick-cat="${c.id}">
+            <span style="width:8px; height:8px; border-radius:50%; background:${c.color};"></span>${esc(c.name)}
+          </button>
+        `).join('');
+      }
+
+      function openBlockModal(bid = null, preS = null, preE = null) {
+        const b = bid ? getBlocks(viewKey).find(x => x.id === bid) : null;
+        $('mb-title').textContent = b ? '일정 편집' : '일정 추가';
+        $('bf-id').value = b ? b.id : '';
+        $('bf-title').value = b ? (b.title || '') : '';
+        $('bf-start').value = minToTime(b ? b.startMin : (preS !== null ? preS : nowMin()));
+        $('bf-end').value = minToTime(b ? b.endMin : (preE !== null ? preE : (preS !== null ? preS + 60 : nowMin() + 60)));
+        $('bf-fixed').checked = b ? !!b.fixed : false;
+        $('bf-delete').classList.toggle('hidden', !b);
+        renderBlockChips(b ? (b.catId || '') : state.categories[0].id);
+        $('modal-block').classList.remove('hidden');
+      }
+
+      function openActualModal(dk, bid) {
+        const b = getBlocks(dk).find(x => x.id === bid);
+        if (!b) return;
+        const meta = getBlockMeta(b);
+        $('ma-title').textContent = `${meta.name} 실천 기록`;
+        $('ma-plan').textContent = `계획: ${minToTime(b.startMin)}–${minToTime(b.endMin)}`;
+        $('af-date').value = dk;
+        $('af-id').value = bid;
+        afStatus = b.status || 'todo';
+        $('af-start').value = minToTime(b.actualStartMin !== null ? b.actualStartMin : b.startMin);
+        $('af-dur').value = hasActual(b) ? b.actualDurationMin : Math.max(15, b.endMin - b.startMin);
+        document.querySelectorAll('.astat-btn').forEach(x => x.classList.toggle('active', x.dataset.astat === afStatus));
+        $('af-times').style.opacity = afStatus === 'todo' ? '0.4' : '1';
+        $('modal-actual').classList.remove('hidden');
+      }
+
+      function openEvModal(evId = null) {
+        const ev = evId ? state.events.find(x => x.id === evId) : null;
+        $('me-title').textContent = ev ? '월간 일정 편집' : '월간 일정 추가';
+        $('ev-id').value = ev ? ev.id : '';
+        $('ev-title').value = ev ? ev.title : '';
+        $('ev-date').value = ev ? ev.date : (planDay ? `${planYear}-${String(planMonth).padStart(2, '0')}-${String(planDay).padStart(2, '0')}` : getTodayKey());
+        $('ev-cat').innerHTML = state.categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+        if (ev) $('ev-cat').value = ev.catId;
+        $('modal-ev').classList.remove('hidden');
+      }
+
+      // Close any modal by tapping the dimmed backdrop
+      document.querySelectorAll('.modal-bg').forEach(bg => {
+        bg.addEventListener('click', e => { if (e.target === bg) bg.classList.add('hidden'); });
+      });
+
+      // ===== EVENTS =====
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.querySelectorAll('.m-tab, .s-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      $('btn-prev-day').addEventListener('click', () => {
+        viewKey = dateKey(addDays(parseKey(viewKey), -1));
+        resetSelection();
+        renderToday();
+      });
+      $('btn-next-day').addEventListener('click', () => {
+        viewKey = dateKey(addDays(parseKey(viewKey), 1));
+        resetSelection();
+        renderToday();
+      });
+      $('btn-go-today').addEventListener('click', () => {
+        viewKey = getTodayKey();
+        resetSelection();
+        renderToday();
+      });
+
+      $('sched-toggle').addEventListener('click', () => {
+        if (!isMobile()) return;
+        schedOpen = !schedOpen;
+        if (schedOpen) needSchedScroll = true;
+        renderToday();
+      });
+
+      $('btn-mid').addEventListener('click', () => {
+        const todayK = getTodayKey();
+        if (viewKey !== todayK) return;
+        const isSameRunning = timer.running && timer.date === todayK && timer.blockId === selBlockId;
+        if (isSameRunning) {
+          finishTimer('done');
+        } else {
+          startTimer(false);
+        }
+      });
+
+      $('btn-right').addEventListener('click', () => {
+        const todayK = getTodayKey();
+        if (viewKey !== todayK) return;
+        const blocks = getBlocks(todayK);
+        if (!blocks.some(b => b.id === selBlockId)) return;
+        const isSameRunning = timer.running && timer.date === todayK && timer.blockId === selBlockId;
+        if (!isSameRunning) {
+          startTimer(true);
+        } else if (!timer.paused) {
+          timer.paused = true;
+          clearInterval(timer.id);
+          renderTimer(blocks);
+        } else {
+          timer.paused = false;
+          timer.id = setInterval(tickTimer, 1000);
+          renderTimer(blocks);
+        }
+      });
+
+      $('btn-partial').addEventListener('click', () => finishTimer('partial'));
+
+      document.querySelectorAll('.cond-btn[data-cond]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const todayK = getTodayKey();
+          if (viewKey !== todayK) return;
+          const map = { low: { label: '소진', level: 1 }, mid: { label: '보통', level: 2 }, high: { label: '여유', level: 3 } };
+          const m = nowMin(), info = map[btn.dataset.cond];
+          state.condLogs.push({ id: 'c_' + Date.now(), date: todayK, time: minToTime(m), minutes: m, level: info.level, label: info.label });
+          saveState();
+          renderCondition();
+          toast(`컨디션 · ${info.label}`);
+        });
+      });
+
+      $('btn-week-prev').addEventListener('click', () => { weekAnchor = addDays(weekAnchor, isMobile() ? -3 : -7); renderWeek(); });
+      $('btn-week-next').addEventListener('click', () => { weekAnchor = addDays(weekAnchor, isMobile() ? 3 : 7); renderWeek(); });
+      $('btn-week-today').addEventListener('click', () => { weekAnchor = new Date(); renderWeek(); });
+      document.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => { weekMode = b.dataset.wmode; renderWeek(); }));
+      window.addEventListener('resize', () => { if (activeTab === 'week') renderWeek(); });
+
+      $('btn-prev-month').addEventListener('click', () => { planMonth--; if (planMonth < 1) { planMonth = 12; planYear--; } planDay = null; renderPlan(); });
+      $('btn-next-month').addEventListener('click', () => { planMonth++; if (planMonth > 12) { planMonth = 1; planYear++; } planDay = null; renderPlan(); });
+      $('btn-plan-all').addEventListener('click', () => { planDay = null; renderPlan(); });
+      $('btn-open-ev').addEventListener('click', () => openEvModal());
+      $('me-close').addEventListener('click', () => $('modal-ev').classList.add('hidden'));
+      $('ev-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = $('ev-id').value, title = $('ev-title').value.trim(), date = $('ev-date').value, catId = $('ev-cat').value;
+        if (!title || !date) return;
+        if (id) {
+          const ev = state.events.find(x => x.id === id);
+          if (ev) Object.assign(ev, { title, date, catId });
+        } else {
+          state.events.push({ id: 'e_' + Date.now(), date, catId, title });
+        }
+        saveState(); $('modal-ev').classList.add('hidden'); renderPlan(); toast('저장됨');
+      });
+
+      document.querySelectorAll('.theme-card').forEach(b => b.addEventListener('click', () => {
+        state.theme = b.dataset.themeSet;
+        document.documentElement.setAttribute('data-theme', state.theme);
+        saveState(); renderSettings(); toast('테마 변경됨');
+      }));
+
+      $('cat-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = $('cf-id').value, name = $('cf-name').value.trim();
+        if (!name) return;
+        if (id) {
+          const c = state.categories.find(x => x.id === id);
+          if (c) { c.name = name; c.color = pickedColor; }
+        } else {
+          state.categories.push({ id: 'cat_' + Date.now(), name, color: pickedColor });
+        }
+        $('cf-id').value = ''; $('cf-name').value = ''; pickedColor = PALETTE[0];
+        $('cf-submit').textContent = '+ 카테고리 추가'; $('cf-cancel').classList.add('hidden');
+        saveState(); renderSettings(); toast('저장됨');
+      });
+      $('cf-cancel').addEventListener('click', () => {
+        $('cf-id').value = ''; $('cf-name').value = ''; pickedColor = PALETTE[0];
+        $('cf-submit').textContent = '+ 카테고리 추가'; $('cf-cancel').classList.add('hidden'); renderSwatches();
+      });
+
+      $('btn-reset-ask').addEventListener('click', () => { $('btn-reset-ask').classList.add('hidden'); $('reset-box').classList.remove('hidden'); });
+      $('btn-reset-no').addEventListener('click', () => { $('btn-reset-ask').classList.remove('hidden'); $('reset-box').classList.add('hidden'); });
+      $('btn-reset-yes').addEventListener('click', () => {
+        resetTimerState();
+        safeStorage.remove(STORAGE_KEY);
+        state = defaultState();
+        document.documentElement.setAttribute('data-theme', state.theme);
+        viewKey = getTodayKey(); resetSelection();
+        $('btn-reset-no').click(); switchTab('today'); toast('초기화 완료');
+      });
+
+      $('btn-add-block').addEventListener('click', () => openBlockModal());
+      $('focus-chip').addEventListener('click', () => { if (selBlockId) openBlockModal(selBlockId); });
+      $('mb-close').addEventListener('click', () => $('modal-block').classList.add('hidden'));
+      $('block-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = $('bf-id').value;
+        const catId = $('bf-cat').value || null;
+        const title = $('bf-title').value.trim();
+        const s = timeToMin($('bf-start').value);
+        let en = timeToMin($('bf-end').value); if (en <= s) en = Math.min(1435, s + 30);
+        const fixed = $('bf-fixed').checked, blocks = getBlocks(viewKey);
+        if (id) {
+          const b = blocks.find(x => x.id === id);
+          if (b) Object.assign(b, { catId, title, startMin: s, endMin: en, fixed });
+        } else {
+          const nid = 'b_' + Date.now();
+          blocks.push({ id: nid, catId, title, startMin: s, endMin: en, fixed, status: 'todo', actualStartMin: null, actualDurationMin: 0, tasks: [] });
+          selBlockId = nid; manualSel = true; addTaskBid = null;
+        }
+        saveState(); $('modal-block').classList.add('hidden'); renderToday(); toast('저장됨');
+      });
+      $('bf-delete').addEventListener('click', () => {
+        const id = $('bf-id').value;
+        if (timer.running && timer.date === viewKey && timer.blockId === id) {
+          resetTimerState();
+        }
+        state.schedules[viewKey] = getBlocks(viewKey).filter(b => b.id !== id);
+        if (selBlockId === id) { selBlockId = null; manualSel = false; }
+        saveState(); $('modal-block').classList.add('hidden'); renderToday(); toast('삭제됨');
+      });
+
+      $('ma-close').addEventListener('click', () => $('modal-actual').classList.add('hidden'));
+      $('actual-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const b = getBlocks($('af-date').value).find(x => x.id === $('af-id').value);
+        if (b) {
+          b.status = afStatus;
+          if (afStatus === 'todo') {
+            b.actualStartMin = null;
+            b.actualDurationMin = 0;
+          } else {
+            b.actualStartMin = timeToMin($('af-start').value);
+            b.actualDurationMin = Math.max(5, Math.min(720, Number($('af-dur').value) || 30));
+          }
+          saveState();
+        }
+        $('modal-actual').classList.add('hidden'); renderWeek(); toast('저장됨');
+      });
+
+      document.addEventListener('click', e => {
+        const sb = e.target.closest('[data-sel-block]');
+        if (sb) {
+          const targetId = sb.dataset.selBlock;
+          if (viewKey === getTodayKey() && timer.running && timer.date === viewKey && timer.blockId !== targetId) {
+            toast('실행 중인 타이머를 먼저 멈춰 주세요');
+            return;
+          }
+          selBlockId = targetId; manualSel = true; addTaskBid = null;
+          renderToday();
+          if (isMobile()) window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        const tt = e.target.closest('[data-tog-task]');
+        if (tt) {
+          const [bid, tid] = tt.dataset.togTask.split('|');
+          const t = getBlocks(viewKey).find(x => x.id === bid)?.tasks?.find(x => x.id === tid);
+          if (t) { t.done = !t.done; saveState(); renderToday(); } return;
+        }
+        const dt = e.target.closest('[data-del-task]');
+        if (dt) {
+          const [bid, tid] = dt.dataset.delTask.split('|');
+          const b = getBlocks(viewKey).find(x => x.id === bid);
+          if (b) { b.tasks = b.tasks.filter(x => x.id !== tid); saveState(); renderToday(); } return;
+        }
+        const at = e.target.closest('[data-add-task]');
+        if (at) { addTaskBid = at.dataset.addTask; renderTimer(getBlocks(viewKey)); return; }
+        const pc = e.target.closest('[data-pick-cat]');
+        if (pc) { renderBlockChips(pc.dataset.pickCat); return; }
+        const pcol = e.target.closest('[data-pick-color]');
+        if (pcol) { pickedColor = pcol.dataset.pickColor; renderSwatches(); return; }
+        const wk = e.target.closest('[data-wk-edit]');
+        if (wk) { const [dk, bid] = wk.dataset.wkEdit.split('|'); openActualModal(dk, bid); return; }
+        const as = e.target.closest('.astat-btn');
+        if (as) {
+          afStatus = as.dataset.astat;
+          document.querySelectorAll('.astat-btn').forEach(x => x.classList.toggle('active', x.dataset.astat === afStatus));
+          $('af-times').style.opacity = afStatus === 'todo' ? '0.4' : '1'; return;
+        }
+        const cd = e.target.closest('[data-cal-day]');
+        if (cd) { const d = Number(cd.dataset.calDay); planDay = planDay === d ? null : d; renderPlan(); return; }
+        const eev = e.target.closest('[data-edit-ev]');
+        if (eev) { openEvModal(eev.dataset.editEv); return; }
+        const dev = e.target.closest('[data-del-ev]');
+        if (dev) { state.events = state.events.filter(x => x.id !== dev.dataset.delEv); saveState(); renderPlan(); return; }
+        const dc = e.target.closest('[data-del-cond]');
+        if (dc) { state.condLogs = state.condLogs.filter(x => x.id !== dc.dataset.delCond); saveState(); renderInsights(); return; }
+        const ec = e.target.closest('[data-edit-cat]');
+        if (ec) {
+          const c = state.categories.find(x => x.id === ec.dataset.editCat);
+          if (c) {
+            $('cf-id').value = c.id; $('cf-name').value = c.name; pickedColor = c.color;
+            $('cf-submit').textContent = '카테고리 수정'; $('cf-cancel').classList.remove('hidden'); renderSwatches();
+            $('cf-name').focus();
+          } return;
+        }
+        const dcat = e.target.closest('[data-del-cat]');
+        if (dcat && !dcat.disabled && state.categories.length > 1) {
+          const cid = dcat.dataset.delCat;
+          state.categories = state.categories.filter(c => c.id !== cid);
+          const fb = state.categories[0].id;
+          Object.values(state.schedules).forEach(arr => arr.forEach(b => { if (b.catId === cid) b.catId = fb; }));
+          state.events.forEach(ev => { if (ev.catId === cid) ev.catId = fb; });
+          saveState(); renderSettings(); toast('삭제됨');
+        }
+      });
+
+      document.addEventListener('submit', e => {
+        const tf = e.target.closest('[data-task-form]');
+        if (tf) {
+          e.preventDefault();
+          const bid = tf.dataset.taskForm, val = $(`tin-${bid}`)?.value.trim();
+          if (val) {
+            const b = getBlocks(viewKey).find(x => x.id === bid);
+            if (b) { b.tasks.push({ id: 't_' + Date.now(), text: val, done: false }); saveState(); }
+          }
+          addTaskBid = null; renderToday();
+        }
+      });
+
+      // Periodic refresh: skipped while a modal is open or an input is focused,
+      // so text being typed is not wiped. Also moves "now" forward to the current
+      // block unless the person picked a block by hand.
+      setInterval(() => {
+        updateClocks();
+        const modalOpen = !!document.querySelector('.modal-bg:not(.hidden)');
+        const ae = document.activeElement;
+        const typing = !!addTaskBid || (ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT'));
+        if (activeTab === 'today' && !timer.running && !modalOpen && !typing) {
+          if (!manualSel && viewKey === getTodayKey()) selBlockId = pickDefault(getBlocks(viewKey));
+          renderToday();
+        }
+      }, 15000);
+
+      switchTab('today');
+    })();
+  </script>
+</body>
+</html>

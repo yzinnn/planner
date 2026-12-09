@@ -176,7 +176,7 @@
     @media (max-width: 899px) {
       .today-right-card.collapsed #timeline-list { display: none; }
       .today-right-card.collapsed .tl-head { border-bottom: none; }
-      #timeline-list { max-height: 280px; overflow-y: auto; position: relative; }
+      #timeline-list { max-height: 220px; overflow-y: auto; position: relative; }
     }
 
     .side-brand { font-size: 17px; font-weight: 600; letter-spacing: -0.03em; padding: 4px 12px 22px; }
@@ -449,6 +449,7 @@
       box-shadow: 0 8px 20px rgba(0,0,0,0.14);
     }
   </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <div class="shell">
@@ -994,8 +995,27 @@
       }
 
       let state = loadState();
-      const saveState = () => safeStorage.set(STORAGE_KEY, JSON.stringify(state));
+      const sb = window.supabase.createClient('https://dfcrjigkryrinczqpoew.supabase.co', 'sb_publishable_mju-D0GEi3PXwgdf-lSwHA_q6cXF0hL');
+const ROW_ID = 'my_dayflow';
 
+async function saveState() {
+  safeStorage.set(STORAGE_KEY, JSON.stringify(state));
+  await sb.from('dayflow_state').upsert({
+    id: ROW_ID,
+    data: state,
+    updated_at: new Date().toISOString()
+  });
+}
+
+async function syncFromSupabase() {
+  const { data } = await sb.from('dayflow_state').select('data').eq('id', ROW_ID).single();
+  if (data && data.data) {
+    state = data.data;
+    safeStorage.set(STORAGE_KEY, JSON.stringify(state));
+    document.documentElement.setAttribute('data-theme', state.theme || 'pink-white');
+    switchTab(activeTab);
+  }
+}
       let activeTab = 'today';
       let viewKey = getTodayKey();
       let selBlockId = null;
@@ -1239,10 +1259,19 @@
         if (needSchedScroll && schedOpen) {
           needSchedScroll = false;
           requestAnimationFrame(() => {
+            el.style.paddingBottom = '';
             if (!isToday) { el.scrollTop = 0; return; }
             const target = blocks.find(b => b.endMin > cur) || blocks[blocks.length - 1];
             const row = target && el.querySelector(`[data-sel-block="${target.id}"]`);
-            if (row) el.scrollTop = Math.max(0, row.offsetTop - 6);
+            if (!row) return;
+            const targetTop = Math.max(0, row.offsetTop - 6);
+            if (targetTop > 0) {
+              const capH = isMobile() ? 220 : el.clientHeight;
+              const lastRow = el.lastElementChild;
+              const remH = (lastRow.offsetTop + lastRow.offsetHeight) - row.offsetTop;
+              el.style.paddingBottom = Math.max(10, capH - remH) + 'px';
+            }
+            el.scrollTop = targetTop;
           });
         }
       }
@@ -1868,6 +1897,7 @@
       }, 15000);
 
       switchTab('today');
+      syncFromSupabase();
     })();
   </script>
 </body>

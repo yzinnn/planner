@@ -847,7 +847,8 @@
       <form id="login-form" style="display:flex; flex-direction:column; gap:12px;">
         <input type="text" id="lg-email" class="inp" placeholder="아이디" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required />
         <input type="password" id="lg-pw" class="inp" placeholder="비밀번호" autocomplete="current-password" required />
-        <button type="submit" class="btn-primary" style="width:100%;">로그인</button>
+        <div id="lg-err" style="font-size:12px; color:#C0392B; word-break:break-all; min-height:0;"></div>
+        <button type="submit" id="lg-submit" class="btn-primary" style="width:100%;">로그인</button>
       </form>
     </div>
   </div>
@@ -2163,14 +2164,19 @@
       // ===== AUTH =====
       $('login-form').addEventListener('submit', async e => {
         e.preventDefault();
+        $('lg-err').textContent = '';
+        $('lg-submit').disabled = true;
+        const uid = $('lg-email').value.trim().toLowerCase().replace(/@.*$/, '');
         try {
-          const uid = $('lg-email').value.trim().toLowerCase().replace(/@.*$/, '');
           const { error } = await supa.auth.signInWithPassword({ email: uid + '@dayflow.app', password: $('lg-pw').value });
           if (error) throw error;
         } catch (err) {
-          toast('로그인 실패 · 아이디/비밀번호 확인');
+          console.error('[Dayflow login]', err);
+          $('lg-err').textContent = `로그인 실패: ${(err && err.message) || err} (시도한 계정: ${uid}@dayflow.app)`;
+          $('lg-submit').disabled = false;
           return;
         }
+        $('lg-submit').disabled = false;
         authed = true;
         $('lg-pw').value = '';
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();

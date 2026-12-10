@@ -1130,6 +1130,7 @@
       let dirty = false;
       let lastErrToastAt = 0;
       let authed = false;
+      let pulled = false; // true only after the server copy has been read once; nothing is pushed before that
 
       function reportSyncError(e) {
         console.error('[Dayflow sync]', e);
@@ -1150,7 +1151,7 @@
       }
 
       async function pushRemote() {
-        if (!authed) return; // not logged in: keep data on this device only
+        if (!authed || !pulled) return; // not logged in / server not read yet: keep data on this device only
         if (pushing) { clearTimeout(pushTimer); pushTimer = setTimeout(pushRemote, 600); return; }
         pushing = true;
         const sentAt = state.updatedAt;
@@ -1181,6 +1182,8 @@
           const { data, error } = await supa.from('dayflow_state').select('data,updated_at').eq('id', ROW_ID).maybeSingle();
           if (error) throw error;
           const remote = data && data.data ? normalizeState(data.data) : null;
+          pulled = true;
+          if (remote) { try { safeStorage.set(STORAGE_KEY + '_server_backup', JSON.stringify(remote)); } catch (e) {} }
           if (!remote) { if (hadLocalData || state.updatedAt) saveState(); return; }
 
           const rTs = Number(remote.updatedAt) || Date.parse(data.updated_at) || 0;
@@ -1190,6 +1193,7 @@
 
           if (rTs > lTs) {
             if (isBusyEditing()) return;
+            try { safeStorage.set(STORAGE_KEY + '_local_backup', JSON.stringify(state)); } catch (e) {}
             state = remote;
             safeStorage.set(STORAGE_KEY, JSON.stringify(state));
             document.documentElement.setAttribute('data-theme', state.theme || 'pink-white');
@@ -2160,4 +2164,50 @@
       $('login-form').addEventListener('submit', async e => {
         e.preventDefault();
         try {
-          const uid = $('lg-email').value.trim().toLowerCase().replace(/@.*$/, ''
+          const uid = $('lg-email').value.trim().toLowerCase().replace(/@.*$/, '');
+          const { error } = await supa.auth.signInWithPassword({ email: uid + '@dayflow.app', password: $('lg-pw').value });
+          if (error) throw error;
+        } catch (err) {
+          toast('로그인 실패 · 아이디/비밀번호 확인');
+          return;
+        }
+        authed = true;
+        $('lg-pw').value = '';
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        $('modal-login').classList.add('hidden');
+        toast('로그인됨');
+        if (activeTab === 'settings') renderSettings();
+        syncFromSupabase();
+      });
+      $('btn-auth').addEventListener('click', async () => {
+        if (authed) {
+          try { await supa.auth.signOut(); } catch (e) {}
+          authed = false;
+          pulled = false;
+          renderSettings();
+          $('modal-login').classList.remove('hidden');
+        } else {
+          $('modal-login').classList.remove('hidden');
+        }
+      });
+
+      async function initAuth() {
+        try {
+          const { data } = await supa.auth.getSession();
+          authed = !!(data && data.session);
+        } catch (e) { authed = false; }
+        supa.auth.onAuthStateChange((ev, session) => {
+          authed = !!session;
+          if (!authed) $('modal-login').classList.remove('hidden');
+        });
+        if (authed) syncFromSupabase();
+        else $('modal-login').classList.remove('hidden');
+      }
+
+      restoreTimer();
+      switchTab('today');
+      initAuth();
+    })();
+  </script>
+</body>
+</html>

@@ -73,10 +73,8 @@
       --btn-hover: #2A4335;
       --sec-bg: #EDF2EE;
       --sec-border: transparent;
-      --sec-text: #355342;.main {
-        margin-left: 220px; max-width: 1160px; height: 100vh;
-        padding: 28px 36px 36px; overflow-y: auto;
-      }
+      --sec-text: #355342;
+      --accent: #355342;
       --tab-active: #222824;
       --toast-bg: rgba(42, 67, 53, 0.92);
       --toast-text: #FFFFFF;
@@ -152,7 +150,7 @@
         padding: 28px 16px; z-index: 30;
       }
       .main {
-        margin-left: 220px; max-width: none; height: 100vh;
+        margin-left: 220px; max-width: 1160px; height: 100vh;
         padding: 28px 36px 36px; overflow-y: auto;
       }
       #view-today {
@@ -283,12 +281,13 @@
     #focus-range { font-size: 12px; color: var(--sec-text); flex-shrink: 0; }
     .tag {
       font-size: 11px; color: var(--sec-text); background: var(--sec-bg);
-      padding: 1px 8px; border-radius: 999px; flex-shrink: 0;
+      padding: 1px 8px; border-radius: 999px; flex-shrink: 0; white-space: nowrap;
     }
     .timer-digits {
       font-size: 36px; font-weight: 300; line-height: 1.1; text-align: center;
-      margin: 18px 0 18px; letter-spacing: -0.03em;
+      margin: 18px 0 6px; letter-spacing: -0.03em;
     }
+    .remain { text-align: center; font-size: 12px; color: var(--muted); margin: 0 0 14px; min-height: 18px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .cond-btn {
       height: 44px; border-radius: 13px; background: var(--sec-bg);
@@ -326,7 +325,7 @@
     .add-form { display: flex; gap: 6px; margin-top: 4px; }
     .add-form .btn-primary { flex-shrink: 0; padding: 0 16px; }
 
-    /* Compact schedule list */
+    /* Compact schedule list with a vertical time line */
     .tl-head {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       padding: 8px 10px 8px 16px; border-bottom: 1px solid var(--hairline); flex-shrink: 0;
@@ -344,11 +343,19 @@
       width: 100%; min-height: 42px; padding: 0 10px; border-radius: 12px; text-align: left;
     }
     .sc-row.sel { background: var(--sec-bg); }
-    .sc-row.past { opacity: 0.5; }
-    .sc-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .sc-row.past .sc-time, .sc-row.past .sc-name, .sc-row.past .sc-meta { opacity: 0.5; }
+    .sc-dot { width: 8px; height: 8px; border-radius: 50%; position: relative; z-index: 3; box-shadow: 0 0 0 2.5px var(--card); }
     .sc-time { font-size: 11.5px; color: var(--muted); }
     .sc-name { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .sc-meta { font-size: 11.5px; color: var(--muted); }
+    .tl-line, .tl-prog { position: absolute; left: 21px; width: 2px; border-radius: 2px; z-index: 1; pointer-events: none; }
+    .tl-line { background: var(--border); }
+    .tl-prog { background: var(--accent); opacity: 0.85; }
+    .tl-now {
+      position: absolute; left: 15px; width: 14px; height: 14px; border-radius: 50%;
+      background: var(--accent); border: 2.5px solid var(--card);
+      box-shadow: 0 0 0 1.5px var(--accent); z-index: 5; pointer-events: none;
+    }
 
     /* Weekly */
     .seg {
@@ -513,6 +520,7 @@
                 </button>
               </div>
               <div id="focus-timer" class="mono timer-digits">00:00:00</div>
+              <div id="focus-remain" class="mono remain"></div>
               <div class="grid-3">
                 <button type="button" id="btn-partial" class="btn-sec">여기까지</button>
                 <button type="button" id="btn-mid" class="btn-primary">시작</button>
@@ -711,6 +719,11 @@
             </div>
 
             <div style="padding-top:14px; border-top:1px solid var(--hairline);">
+              <div class="w500" style="font-size:14.5px; margin-bottom:10px;">계정</div>
+              <button type="button" id="btn-auth" class="btn-sec" style="width:100%;">로그인</button>
+            </div>
+
+            <div style="padding-top:14px; border-top:1px solid var(--hairline);">
               <div class="w500" style="font-size:14.5px; margin-bottom:10px;">데이터 초기화</div>
               <button type="button" id="btn-reset-ask" class="btn-sec" style="width:100%;">전체 데이터 초기화</button>
               <div id="reset-box" class="hidden" style="display:flex; gap:8px; margin-top:8px;">
@@ -793,7 +806,7 @@
         </div>
         <div id="af-times" class="row-2">
           <div><label class="label" for="af-start">실제 시작</label><input type="time" id="af-start" class="inp mono" /></div>
-          <div><label class="label" for="af-dur">실제 시간(분)</label><input type="number" id="af-dur" class="inp mono" min="5" max="720" step="5" inputmode="numeric" /></div>
+          <div><label class="label" for="af-dur">실제 시간(분)</label><input type="number" id="af-dur" class="inp mono" min="1" max="720" step="1" inputmode="numeric" /></div>
         </div>
         <button type="submit" class="btn-primary" style="width:100%;">저장</button>
       </form>
@@ -815,6 +828,22 @@
           <div><label class="label" for="ev-cat">카테고리</label><select id="ev-cat" class="inp"></select></div>
         </div>
         <button type="submit" class="btn-primary" style="width:100%; margin-top:4px;">저장</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Login (server sync) -->
+  <div id="modal-login" class="modal-bg hidden">
+    <div class="modal-box">
+      <div class="w500" style="font-size:15.5px; margin-bottom:6px;">로그인</div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">서버 동기화에 필요합니다. 로그인하지 않아도 이 기기에서는 사용할 수 있습니다.</div>
+      <form id="login-form" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="email" id="lg-email" class="inp" placeholder="이메일" autocomplete="username" required />
+        <input type="password" id="lg-pw" class="inp" placeholder="비밀번호" autocomplete="current-password" required />
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="lg-skip" class="btn-sec" style="flex:1;">나중에</button>
+          <button type="submit" class="btn-primary" style="flex:1;">로그인</button>
+        </div>
       </form>
     </div>
   </div>
@@ -872,6 +901,7 @@
       const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
       const addDays = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; };
       const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+      const nowMinF = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
       const minToTime = m => { const c = ((Math.round(m) % 1440) + 1440) % 1440; return `${String(Math.floor(c / 60)).padStart(2, '0')}:${String(c % 60).padStart(2, '0')}`; };
       const timeToMin = s => { if (!s || !s.includes(':')) return 540; const [h, m] = s.split(':').map(Number); return (h || 0) * 60 + (m || 0); };
       const fmtDur = m => { const v = Math.max(0, Math.round(m)); if (v < 60) return `${v}분`; const h = Math.floor(v / 60), r = v % 60; return r ? `${h}시간 ${r}분` : `${h}시간`; };
@@ -882,6 +912,7 @@
         return `rgba(${parseInt(c.slice(0, 2), 16) || 174},${parseInt(c.slice(2, 4), 16) || 172},${parseInt(c.slice(4, 6), 16) || 255},${a})`;
       };
 
+      let lastToastAt = {};
       function toast(msg) {
         const el = document.createElement('div');
         el.className = 'toast';
@@ -968,21 +999,31 @@
       function defaultState() {
         return {
           schemaVer: 2,
+          updatedAt: 0,
           theme: 'pink-white',
           categories: JSON.parse(JSON.stringify(DEFAULT_CATS)),
           schedules: {},
           condLogs: [],
-          events: JSON.parse(JSON.stringify(DEFAULT_EVENTS))
+          events: JSON.parse(JSON.stringify(DEFAULT_EVENTS)),
+          timer: null
         };
+      }
+
+      function normalizeState(p) {
+        if (!p || !Array.isArray(p.categories) || !p.categories.length) return null;
+        if (!THEMES.includes(p.theme)) p.theme = 'pink-white';
+        p.schedules = p.schedules || {};
+        p.condLogs = p.condLogs || [];
+        p.events = p.events || [];
+        return p;
       }
 
       function loadState() {
         try {
           const raw = safeStorage.get(STORAGE_KEY);
           if (!raw) return defaultState();
-          const p = JSON.parse(raw);
-          if (!p || !Array.isArray(p.categories) || !p.categories.length) return defaultState();
-          if (!THEMES.includes(p.theme)) p.theme = 'pink-white';
+          const p = normalizeState(JSON.parse(raw));
+          if (!p) return defaultState();
           if (!p.schemaVer || p.schemaVer < 2) {
             const sig = arr => JSON.stringify((arr || []).map(b => [b.id, b.catId, b.title, b.startMin, b.endMin, !!b.fixed, b.status, b.actualDurationMin, (b.tasks || []).map(t => [t.id, t.text, !!t.done])]));
             Object.keys(p.schedules || {}).forEach(k => {
@@ -996,28 +1037,9 @@
         }
       }
 
+      const hadLocalData = !!safeStorage.get(STORAGE_KEY);
       let state = loadState();
-      const sb = window.supabase.createClient('https://dfcrjigkryrinczqpoew.supabase.co', 'sb_publishable_mju-D0GEi3PXwgdf-lSwHA_q6cXF0hL');
-const ROW_ID = 'my_dayflow';
 
-async function saveState() {
-  safeStorage.set(STORAGE_KEY, JSON.stringify(state));
-  await sb.from('dayflow_state').upsert({
-    id: ROW_ID,
-    data: state,
-    updated_at: new Date().toISOString()
-  });
-}
-
-async function syncFromSupabase() {
-  const { data } = await sb.from('dayflow_state').select('data').eq('id', ROW_ID).single();
-  if (data && data.data) {
-    state = data.data;
-    safeStorage.set(STORAGE_KEY, JSON.stringify(state));
-    document.documentElement.setAttribute('data-theme', state.theme || 'pink-white');
-    switchTab(activeTab);
-  }
-}
       let activeTab = 'today';
       let viewKey = getTodayKey();
       let selBlockId = null;
@@ -1033,37 +1055,153 @@ async function syncFromSupabase() {
       let afStatus = 'done';
       let pickedColor = PALETTE[0];
 
-      // Timer strictly bound to both date (todayKey) and blockId
+      // ===== TIMER (timestamp based: keeps counting even when the phone sleeps or the page reloads) =====
       const timer = {
         running: false,
         paused: false,
-        sec: 0,
-        startM: null,
         date: null,
         blockId: null,
+        startedAt: 0,      // epoch ms
+        startM: null,      // minute-of-day at start
+        pausedAcc: 0,      // total paused ms
+        pausedAt: null,    // epoch ms while paused
         fiveMin: false,
         fiveMinNotified: false,
         id: null
       };
 
+      function timerSec() {
+        if (!timer.running) return 0;
+        const end = timer.paused && timer.pausedAt ? timer.pausedAt : Date.now();
+        return Math.max(0, Math.floor((end - timer.startedAt - timer.pausedAcc) / 1000));
+      }
+
       function resetTimerState() {
         clearInterval(timer.id);
         timer.running = false;
         timer.paused = false;
-        timer.sec = 0;
-        timer.startM = null;
         timer.date = null;
         timer.blockId = null;
+        timer.startedAt = 0;
+        timer.startM = null;
+        timer.pausedAcc = 0;
+        timer.pausedAt = null;
         timer.fiveMin = false;
         timer.fiveMinNotified = false;
         timer.id = null;
       }
 
-      function getBlocks(k) {
-        if (!state.schedules[k]) {
-          state.schedules[k] = buildDefaultBlocks(k);
-          saveState();
+      function snapshotTimer() {
+        if (!timer.running) return null;
+        return {
+          date: timer.date, blockId: timer.blockId, startedAt: timer.startedAt, startM: timer.startM,
+          pausedAcc: timer.pausedAcc, pausedAt: timer.pausedAt, fiveMin: timer.fiveMin, fiveMinNotified: timer.fiveMinNotified
+        };
+      }
+
+      function restoreTimer() {
+        resetTimerState();
+        const t = state.timer;
+        if (!t || !t.startedAt || !t.date || !t.blockId) return;
+        const arr = state.schedules[t.date];
+        if (t.date !== getTodayKey() || !arr || !arr.some(b => b.id === t.blockId)) { state.timer = null; return; }
+        timer.running = true;
+        timer.paused = !!t.pausedAt;
+        timer.date = t.date;
+        timer.blockId = t.blockId;
+        timer.startedAt = t.startedAt;
+        timer.startM = t.startM;
+        timer.pausedAcc = t.pausedAcc || 0;
+        timer.pausedAt = t.pausedAt || null;
+        timer.fiveMin = !!t.fiveMin;
+        timer.fiveMinNotified = !!t.fiveMinNotified;
+        if (!timer.paused) timer.id = setInterval(tickTimer, 1000);
+      }
+
+      // ===== SAVE / SYNC =====
+      const supa = window.supabase.createClient('https://dfcrjigkryrinczqpoew.supabase.co', 'sb_publishable_mju-D0GEi3PXwgdf-lSwHA_q6cXF0hL');
+      const ROW_ID = 'my_dayflow';
+      let pushTimer = null;
+      let pushing = false;
+      let dirty = false;
+      let lastErrToastAt = 0;
+      let authed = false;
+
+      function reportSyncError(e) {
+        console.error('[Dayflow sync]', e);
+        const now = Date.now();
+        if (now - lastErrToastAt > 20000) {
+          lastErrToastAt = now;
+          toast('서버 저장 실패 · 이 기기에는 저장됨');
         }
+      }
+
+      function saveState() {
+        state.updatedAt = Date.now();
+        state.timer = snapshotTimer();
+        safeStorage.set(STORAGE_KEY, JSON.stringify(state));
+        dirty = true;
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(pushRemote, 400);
+      }
+
+      async function pushRemote() {
+        if (!authed) return; // not logged in: keep data on this device only
+        if (pushing) { clearTimeout(pushTimer); pushTimer = setTimeout(pushRemote, 600); return; }
+        pushing = true;
+        const sentAt = state.updatedAt;
+        try {
+          const { error } = await supa.from('dayflow_state').upsert({
+            id: ROW_ID,
+            data: state,
+            updated_at: new Date(sentAt).toISOString()
+          });
+          if (error) throw error;
+          if (state.updatedAt === sentAt) dirty = false;
+        } catch (e) {
+          reportSyncError(e);
+        } finally {
+          pushing = false;
+        }
+      }
+
+      function isBusyEditing() {
+        const modalOpen = !!document.querySelector('.modal-bg:not(.hidden)');
+        const ae = document.activeElement;
+        return modalOpen || !!addTaskBid || (ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT'));
+      }
+
+      async function syncFromSupabase() {
+        if (!authed) return;
+        try {
+          const { data, error } = await supa.from('dayflow_state').select('data,updated_at').eq('id', ROW_ID).maybeSingle();
+          if (error) throw error;
+          const remote = data && data.data ? normalizeState(data.data) : null;
+          if (!remote) { if (hadLocalData || state.updatedAt) saveState(); return; }
+
+          const rTs = Number(remote.updatedAt) || Date.parse(data.updated_at) || 0;
+          let lTs = Number(state.updatedAt) || 0;
+          // Local data that was never stamped (older version) is treated as the newest copy
+          if (!lTs && hadLocalData) { saveState(); return; }
+
+          if (rTs > lTs) {
+            if (isBusyEditing()) return;
+            state = remote;
+            safeStorage.set(STORAGE_KEY, JSON.stringify(state));
+            document.documentElement.setAttribute('data-theme', state.theme || 'pink-white');
+            restoreTimer();
+            resetSelection();
+            switchTab(activeTab);
+          } else if (lTs > rTs) {
+            saveState();
+          }
+        } catch (e) {
+          reportSyncError(e);
+        }
+      }
+
+      function getBlocks(k) {
+        if (!state.schedules[k]) state.schedules[k] = buildDefaultBlocks(k);
         return state.schedules[k].sort((a, b) => a.startMin - b.startMin);
       }
       const getCat = id => state.categories.find(c => c.id === id) || state.categories[0];
@@ -1073,6 +1211,7 @@ async function syncFromSupabase() {
         return { name: b.title || cat.name, color: cat.color };
       };
       const hasActual = b => (b.status === 'done' || b.status === 'partial') && Number(b.actualDurationMin) > 0;
+      const isFinished = b => b.status === 'done' || b.status === 'partial';
 
       function updateClocks() {
         const now = new Date();
@@ -1098,6 +1237,7 @@ async function syncFromSupabase() {
       }
 
       // ===== TAB 1: TODAY =====
+      // Focus moves on to the next unfinished block once the current one is completed.
       function pickDefault(blocks) {
         if (!blocks.length) return null;
         if (viewKey === getTodayKey()) {
@@ -1106,9 +1246,10 @@ async function syncFromSupabase() {
           }
           const cur = nowMin();
           const curB = blocks.find(b => b.startMin <= cur && cur < b.endMin);
-          if (curB) return curB.id;
-          const nextB = blocks.find(b => b.startMin > cur);
+          if (curB && !isFinished(curB)) return curB.id;
+          const nextB = blocks.find(b => b.startMin > cur && !isFinished(b));
           if (nextB) return nextB.id;
+          if (curB) return curB.id;
           return blocks[blocks.length - 1].id;
         }
         return blocks[0].id;
@@ -1142,6 +1283,18 @@ async function syncFromSupabase() {
 
       const CHECK_SVG = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L4.8 8.5L9.5 3.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
+      // Remaining time until the planned end. The planned end never moves, even if the start was late.
+      function updateRemain() {
+        const el = $('focus-remain');
+        if (!el) return;
+        const b = getBlocks(viewKey).find(x => x.id === selBlockId);
+        if (!b || viewKey !== getTodayKey()) { el.textContent = ''; return; }
+        const cur = nowMinF();
+        if (cur < b.startMin) el.textContent = `${fmtDur(Math.ceil(b.startMin - cur))} 후 시작 · 종료 ${minToTime(b.endMin)}`;
+        else if (cur < b.endMin) el.textContent = `종료 ${minToTime(b.endMin)}까지 ${fmtDur(Math.ceil(b.endMin - cur))}`;
+        else el.textContent = `종료 시각(${minToTime(b.endMin)}) 지남`;
+      }
+
       function renderTimer(blocks) {
         const todayK = getTodayKey();
         const isToday = viewKey === todayK;
@@ -1154,6 +1307,7 @@ async function syncFromSupabase() {
           $('focus-tag').classList.add('hidden');
           $('focus-range').textContent = '';
           $('focus-timer').textContent = '00:00:00';
+          $('focus-remain').textContent = '';
           $('btn-partial').disabled = true;
           $('btn-mid').textContent = '시작';
           $('btn-mid').disabled = true;
@@ -1172,19 +1326,25 @@ async function syncFromSupabase() {
         const isActiveTimerForThis = isToday && timer.running && timer.date === todayK && timer.blockId === b.id;
 
         if (isToday) {
-          if (isActiveTimerForThis && timer.fiveMin) {
-            $('focus-tag').textContent = timer.sec >= 300 ? '5분 달성' : '5분만';
+          let tag;
+          if (isActiveTimerForThis) {
+            if (timer.paused) tag = '일시정지';
+            else if (timer.fiveMin) tag = timerSec() >= 300 ? '5분 달성' : '5분만';
+            else tag = '진행 중';
+          } else if (isFinished(b)) {
+            tag = b.status === 'done' ? '완료' : '여기까지';
           } else {
             const cur = nowMin();
-            $('focus-tag').textContent = (b.startMin <= cur && cur < b.endMin) ? '지금' : (b.startMin > cur ? '예정' : '지난');
+            tag = (b.startMin <= cur && cur < b.endMin) ? '지금' : (b.startMin > cur ? '예정' : '지난');
           }
+          $('focus-tag').textContent = tag;
           $('focus-tag').classList.remove('hidden');
         } else {
           $('focus-tag').classList.add('hidden');
         }
 
         if (isActiveTimerForThis) {
-          $('focus-timer').textContent = fmtTimer(timer.sec);
+          $('focus-timer').textContent = fmtTimer(timerSec());
           $('btn-mid').textContent = '완료';
           $('btn-right').textContent = timer.paused ? '재개' : '일시정지';
         } else {
@@ -1193,10 +1353,11 @@ async function syncFromSupabase() {
           $('btn-right').textContent = '5분만';
         }
 
-        // Strictly disable timer action buttons on non-today dates
-        $('btn-partial').disabled = !isToday;
+        // Completion buttons only work while this block's timer is actually running
+        $('btn-partial').disabled = !isActiveTimerForThis;
         $('btn-mid').disabled = !isToday;
         $('btn-right').disabled = !isToday;
+        updateRemain();
 
         // Tasks (checkbox on the right) + the single "add task" control
         $('focus-tasks-wrap').classList.remove('hidden');
@@ -1231,6 +1392,44 @@ async function syncFromSupabase() {
         });
       }
 
+      // Vertical line through the block dots, with a dot marking the current time.
+      // Each block dot stands for that block's start; the marker moves toward the next dot as time passes.
+      function positionNowMarker() {
+        const el = $('timeline-list');
+        if (!el) return;
+        el.querySelectorAll('.tl-line, .tl-prog, .tl-now').forEach(n => n.remove());
+        const rows = Array.from(el.querySelectorAll('.sc-row'));
+        if (!rows.length) return;
+        const blocks = getBlocks(viewKey);
+        if (blocks.length !== rows.length) return;
+
+        const add = (cls, css) => { const n = document.createElement('div'); n.className = cls; n.style.cssText = css; el.appendChild(n); };
+        const cy = r => r.offsetTop + r.offsetHeight / 2;
+        const y0 = cy(rows[0]), y1 = cy(rows[rows.length - 1]);
+        if (y1 > y0) add('tl-line', `top:${y0}px; height:${y1 - y0}px;`);
+        if (viewKey !== getTodayKey()) return;
+
+        const cur = nowMinF();
+        let y;
+        if (cur < blocks[0].startMin) {
+          y = y0;
+        } else {
+          let i = 0;
+          for (let j = 0; j < blocks.length; j++) if (blocks[j].startMin <= cur) i = j;
+          if (i === blocks.length - 1) {
+            const b = blocks[i];
+            const f = Math.min(1, Math.max(0, (cur - b.startMin) / Math.max(1, b.endMin - b.startMin)));
+            y = cy(rows[i]) + f * (rows[i].offsetHeight / 2);
+          } else {
+            const a = blocks[i], n = blocks[i + 1];
+            const f = Math.min(1, Math.max(0, (cur - a.startMin) / Math.max(1, n.startMin - a.startMin)));
+            y = cy(rows[i]) + f * (cy(rows[i + 1]) - cy(rows[i]));
+          }
+        }
+        if (y > y0) add('tl-prog', `top:${y0}px; height:${Math.min(y, y1) - y0}px;`);
+        add('tl-now', `top:${y - 7}px;`);
+      }
+
       // Compact one-line-per-block list. Tap a row to make it the focus block.
       function renderSchedule(blocks) {
         const el = $('timeline-list');
@@ -1247,7 +1446,7 @@ async function syncFromSupabase() {
           const past = isToday && b.endMin <= cur && !isTicking;
           const tasks = b.tasks || [];
           const doneN = tasks.filter(t => t.done).length;
-          const metaTxt = (b.status === 'done' ? '✓ ' : '') + (tasks.length ? `${doneN}/${tasks.length}` : '');
+          const metaTxt = (b.status === 'done' ? '✓ ' : b.status === 'partial' ? '◐ ' : '') + (tasks.length ? `${doneN}/${tasks.length}` : '');
           return `
             <button type="button" class="sc-row ${b.id === selBlockId ? 'sel' : ''} ${past ? 'past' : ''}" data-sel-block="${b.id}">
               <span class="sc-dot" style="background:${meta.color};"></span>
@@ -1257,6 +1456,8 @@ async function syncFromSupabase() {
             </button>
           `;
         }).join('');
+
+        positionNowMarker();
 
         if (needSchedScroll && schedOpen) {
           needSchedScroll = false;
@@ -1269,7 +1470,8 @@ async function syncFromSupabase() {
             const targetTop = Math.max(0, row.offsetTop - 6);
             if (targetTop > 0) {
               const capH = isMobile() ? 220 : el.clientHeight;
-              const lastRow = el.lastElementChild;
+              const allRows = el.querySelectorAll('.sc-row');
+              const lastRow = allRows[allRows.length - 1];
               const remH = (lastRow.offsetTop + lastRow.offsetHeight) - row.offsetTop;
               el.style.paddingBottom = Math.max(10, capH - remH) + 'px';
             }
@@ -1279,15 +1481,18 @@ async function syncFromSupabase() {
       }
 
       function tickTimer() {
-        timer.sec++;
-        if (timer.fiveMin && !timer.fiveMinNotified && timer.sec >= 300) {
+        if (!timer.running || timer.paused) return;
+        const sec = timerSec();
+        if (timer.fiveMin && !timer.fiveMinNotified && sec >= 300) {
           timer.fiveMinNotified = true;
-          const b = getBlocks(timer.date).find(x => x.id === timer.blockId);
+          const arr = state.schedules[timer.date] || [];
+          const b = arr.find(x => x.id === timer.blockId);
           if (b && !b.fiveMinDone) {
             b.fiveMinDone = true;
             saveState();
             toast('5분 달성! +2점 · 계속 진행 중');
           } else {
+            saveState();
             toast('5분 달성! 계속 진행 중');
           }
           if (activeTab === 'today' && viewKey === timer.date && selBlockId === timer.blockId) {
@@ -1295,7 +1500,8 @@ async function syncFromSupabase() {
           }
         }
         if (activeTab === 'today' && viewKey === timer.date && selBlockId === timer.blockId) {
-          $('focus-timer').textContent = fmtTimer(timer.sec);
+          $('focus-timer').textContent = fmtTimer(sec);
+          updateRemain();
         }
       }
 
@@ -1306,33 +1512,56 @@ async function syncFromSupabase() {
         if (!blocks.some(b => b.id === selBlockId)) return;
 
         resetTimerState();
+        const now = Date.now();
+        const nd = new Date(now);
         timer.running = true;
         timer.paused = false;
-        timer.sec = 0;
-        timer.startM = nowMin();
         timer.date = todayK;
         timer.blockId = selBlockId;
+        timer.startedAt = now;
+        timer.startM = nd.getHours() * 60 + nd.getMinutes();
+        timer.pausedAcc = 0;
+        timer.pausedAt = null;
         timer.fiveMin = !!fiveMin;
         timer.fiveMinNotified = false;
         timer.id = setInterval(tickTimer, 1000);
+        saveState();
         if (timer.fiveMin) toast('5분만 시작!');
         renderTimer(blocks);
       }
 
+      function pauseTimer() {
+        if (!timer.running || timer.paused) return;
+        timer.paused = true;
+        timer.pausedAt = Date.now();
+        clearInterval(timer.id);
+        timer.id = null;
+        saveState();
+      }
+
+      function resumeTimer() {
+        if (!timer.running || !timer.paused) return;
+        timer.pausedAcc += Date.now() - (timer.pausedAt || Date.now());
+        timer.pausedAt = null;
+        timer.paused = false;
+        timer.id = setInterval(tickTimer, 1000);
+        saveState();
+      }
+
+      // Records the real start and the real elapsed time only. The planned block is never changed or filled in.
       function finishTimer(status) {
         const todayK = getTodayKey();
         if (viewKey !== todayK) return;
         const b = getBlocks(todayK).find(x => x.id === selBlockId);
         if (!b) return;
         const isSameRunning = timer.running && timer.date === todayK && timer.blockId === b.id;
-        const dur = (isSameRunning && timer.sec > 0)
-          ? Math.max(1, Math.round(timer.sec / 60))
-          : Math.max(5, b.endMin - b.startMin);
-        const s = (isSameRunning && timer.startM !== null) ? timer.startM : b.startMin;
+        if (!isSameRunning) { toast('먼저 시작을 눌러 주세요'); return; }
+        const dur = Math.max(1, Math.round(timerSec() / 60));
         b.status = status;
-        b.actualStartMin = s;
+        b.actualStartMin = timer.startM;
         b.actualDurationMin = dur;
         resetTimerState();
+        resetSelection();
         saveState();
         renderToday();
         toast(status === 'done' ? '완료 기록됨 (+5점)' : '여기까지 기록됨 (+3점)');
@@ -1547,6 +1776,7 @@ async function syncFromSupabase() {
 
       function renderSettings() {
         document.querySelectorAll('.theme-card').forEach(b => b.classList.toggle('active', b.dataset.themeSet === state.theme));
+        $('btn-auth').textContent = authed ? '로그아웃 (서버 동기화 중)' : '로그인 (서버 동기화)';
         $('cat-list').innerHTML = state.categories.map(c => `
           <div class="list-row">
             <div style="display:flex; align-items:center; gap:10px;">
@@ -1670,12 +1900,10 @@ async function syncFromSupabase() {
         if (!isSameRunning) {
           startTimer(true);
         } else if (!timer.paused) {
-          timer.paused = true;
-          clearInterval(timer.id);
+          pauseTimer();
           renderTimer(blocks);
         } else {
-          timer.paused = false;
-          timer.id = setInterval(tickTimer, 1000);
+          resumeTimer();
           renderTimer(blocks);
         }
       });
@@ -1748,10 +1976,10 @@ async function syncFromSupabase() {
       $('btn-reset-no').addEventListener('click', () => { $('btn-reset-ask').classList.remove('hidden'); $('reset-box').classList.add('hidden'); });
       $('btn-reset-yes').addEventListener('click', () => {
         resetTimerState();
-        safeStorage.remove(STORAGE_KEY);
         state = defaultState();
         document.documentElement.setAttribute('data-theme', state.theme);
         viewKey = getTodayKey(); resetSelection();
+        saveState(); // also overwrites the server copy, otherwise the old data comes back on next load
         $('btn-reset-no').click(); switchTab('today'); toast('초기화 완료');
       });
 
@@ -1797,7 +2025,7 @@ async function syncFromSupabase() {
             b.actualDurationMin = 0;
           } else {
             b.actualStartMin = timeToMin($('af-start').value);
-            b.actualDurationMin = Math.max(5, Math.min(720, Number($('af-dur').value) || 30));
+            b.actualDurationMin = Math.max(1, Math.min(720, Number($('af-dur').value) || 30));
           }
           saveState();
         }
@@ -1805,9 +2033,9 @@ async function syncFromSupabase() {
       });
 
       document.addEventListener('click', e => {
-        const sb = e.target.closest('[data-sel-block]');
-        if (sb) {
-          const targetId = sb.dataset.selBlock;
+        const selRow = e.target.closest('[data-sel-block]');
+        if (selRow) {
+          const targetId = selRow.dataset.selBlock;
           if (viewKey === getTodayKey() && timer.running && timer.date === viewKey && timer.blockId !== targetId) {
             toast('실행 중인 타이머를 먼저 멈춰 주세요');
             return;
@@ -1885,21 +2113,72 @@ async function syncFromSupabase() {
       });
 
       // Periodic refresh: skipped while a modal is open or an input is focused,
-      // so text being typed is not wiped. Also moves "now" forward to the current
-      // block unless the person picked a block by hand.
+      // so text being typed is not wiped. Moves "now" forward to the current
+      // block unless the person picked a block by hand. The time marker is refreshed even while the timer runs.
       setInterval(() => {
         updateClocks();
-        const modalOpen = !!document.querySelector('.modal-bg:not(.hidden)');
-        const ae = document.activeElement;
-        const typing = !!addTaskBid || (ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT'));
-        if (activeTab === 'today' && !timer.running && !modalOpen && !typing) {
+        if (activeTab !== 'today' || isBusyEditing()) return;
+        if (!timer.running) {
           if (!manualSel && viewKey === getTodayKey()) selBlockId = pickDefault(getBlocks(viewKey));
           renderToday();
+        } else {
+          updateRemain();
+          positionNowMarker();
         }
       }, 15000);
 
+      // Coming back to the app (unlock, tab switch): catch up the timer and pull the latest saved data
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        updateClocks();
+        tickTimer();
+        if (activeTab === 'today' && !isBusyEditing()) renderToday();
+        syncFromSupabase();
+      });
+
+      // ===== AUTH =====
+      $('login-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        try {
+          const { error } = await supa.auth.signInWithPassword({ email: $('lg-email').value.trim(), password: $('lg-pw').value });
+          if (error) throw error;
+        } catch (err) {
+          toast('로그인 실패 · 이메일/비밀번호 확인');
+          return;
+        }
+        authed = true;
+        $('lg-pw').value = '';
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        $('modal-login').classList.add('hidden');
+        toast('로그인됨');
+        if (activeTab === 'settings') renderSettings();
+        syncFromSupabase();
+      });
+      $('lg-skip').addEventListener('click', () => $('modal-login').classList.add('hidden'));
+      $('btn-auth').addEventListener('click', async () => {
+        if (authed) {
+          try { await supa.auth.signOut(); } catch (e) {}
+          authed = false;
+          renderSettings();
+          toast('로그아웃됨');
+        } else {
+          $('modal-login').classList.remove('hidden');
+        }
+      });
+
+      async function initAuth() {
+        try {
+          const { data } = await supa.auth.getSession();
+          authed = !!(data && data.session);
+        } catch (e) { authed = false; }
+        supa.auth.onAuthStateChange((ev, session) => { authed = !!session; });
+        if (authed) syncFromSupabase();
+        else $('modal-login').classList.remove('hidden');
+      }
+
+      restoreTimer();
       switchTab('today');
-      syncFromSupabase();
+      initAuth();
     })();
   </script>
 </body>

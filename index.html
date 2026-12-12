@@ -138,6 +138,11 @@
     .grid-today, .grid-plan, .grid-insights, .grid-settings {
       display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
     }
+    .today-left, .today-right-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .memo-ttl { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+    .memo-body { padding: 8px 18px 14px; }
+    .memo-empty { padding: 14px 4px 10px; text-align: center; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .memo-card .add-form { margin: 4px 0 6px; }
 
     @media (min-width: 900px) {
       html, body { height: 100%; overflow: hidden; }
@@ -160,6 +165,10 @@
         grid-template-columns: 356px minmax(0, 1fr); gap: 22px;
         flex: 1; min-height: 0; align-items: stretch;
       }
+      .today-right-col { height: 100%; min-height: 0; }
+      .today-right-col .today-right-card { flex: 3 1 0; height: auto; }
+      .memo-card { flex: 2 1 0; min-height: 0; display: flex; flex-direction: column; }
+      .memo-card .memo-body { flex: 1; min-height: 0; overflow-y: auto; }
       .today-right-card {
         display: flex; flex-direction: column; min-height: 0; height: 100%;
       }
@@ -174,6 +183,8 @@
     }
     /* Mobile: schedule list expanded by default, scrollable so current block starts at top */
     @media (max-width: 899px) {
+      .today-left, .today-right-col { display: contents; }
+      .ord-focus { order: 1; } .ord-cond { order: 2; } .memo-card { order: 3; } #sched-card { order: 4; }
       .today-right-card.collapsed #timeline-list { display: none; }
       .today-right-card.collapsed .tl-head { border-bottom: none; }
       #timeline-list { max-height: 300px; overflow-y: auto; position: relative; }
@@ -489,6 +500,8 @@
       display: inline-flex; align-items: center; justify-content: center; color: var(--sec-text);
     }
     .plan-btn-ic svg { display: block; }
+    .cond-nav { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; }
+    .cond-label { font-size: 13px; color: var(--sec-text); }
     #view-plan .btn-sm { height: 30px; min-width: 0; padding: 0 11px; font-size: 12.5px; border-radius: 9px; }
 
     /* monthly event modal: centered, date/select text centered */
@@ -562,9 +575,9 @@
         </div>
 
         <div class="grid-today">
-          <div style="display:flex; flex-direction:column; gap:12px; min-width:0;">
+          <div class="today-left">
             <!-- Focus Card: what is happening right now -->
-            <div class="card pad">
+            <div class="card pad ord-focus">
               <div class="focus-head">
                 <div class="focus-now">
                   <span id="today-clock"></span>
@@ -591,7 +604,7 @@
             </div>
 
             <!-- Condition Card -->
-            <div class="card pad">
+            <div class="card pad ord-cond">
               <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
                 <span class="w500" style="font-size:14px;">현재 컨디션</span>
                 <span id="cond-latest" class="mono" style="font-size:11.5px; color:var(--muted);"></span>
@@ -604,6 +617,7 @@
             </div>
           </div>
 
+          <div class="today-right-col">
           <!-- Full schedule (collapsed on mobile) -->
           <div id="sched-card" class="card today-right-card">
             <div class="tl-head">
@@ -615,6 +629,22 @@
               <button type="button" id="btn-add-block" class="btn-sm">+ 추가</button>
             </div>
             <div id="timeline-list" class="tl-body"></div>
+          </div>
+
+          <!-- Later to-dos: small errands that are easy to forget -->
+          <div id="memo-card" class="card memo-card">
+            <div class="tl-head">
+              <div class="memo-ttl">
+                <span class="sched-name">나중에 할 일</span>
+                <span id="memo-count" class="mono sched-meta"></span>
+              </div>
+              <button type="button" id="btn-add-memo" class="btn-sm">+ 추가</button>
+            </div>
+            <div class="memo-body">
+              <div id="memo-add"></div>
+              <div id="memo-list"></div>
+            </div>
+          </div>
           </div>
         </div>
       </section>
@@ -742,6 +772,11 @@
                 <button type="button" class="rng-btn" data-r="week">이번 주</button>
                 <button type="button" class="rng-btn" data-r="month">이번 달</button>
               </div>
+            </div>
+            <div class="cond-nav">
+              <button type="button" id="cond-prev" class="plan-btn-ic" aria-label="이전"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2.5L4.5 7L9 11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <span id="cond-label" class="cond-label"></span>
+              <button type="button" id="cond-next" class="plan-btn-ic" aria-label="다음"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 2.5L9.5 7L5 11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             </div>
             <div id="cond-wrap" style="background:var(--sec-bg); border-radius:12px; padding:12px; position:relative;">
               <svg id="cond-svg" viewBox="0 0 340 130" style="width:100%; height:auto; display:block;"></svg>
@@ -1168,6 +1203,7 @@
           schedules: {},
           condLogs: [],
           events: JSON.parse(JSON.stringify(DEFAULT_EVENTS)),
+          memos: [],
           timer: null
         };
       }
@@ -1179,6 +1215,7 @@
         p.schedules = p.schedules || {};
         p.condLogs = p.condLogs || [];
         p.events = p.events || [];
+        p.memos = Array.isArray(p.memos) ? p.memos.filter(m => m && typeof m.text === 'string') : [];
         // schemaVer 3: days that still hold the untouched auto-generated schedule are dropped,
         // so they are regenerated from the current defaults. Anything the person edited is kept.
         if (!p.schemaVer || p.schemaVer < 3) {
@@ -1352,10 +1389,33 @@
         }
       }
 
+      let memoAdding = false;
+      function renderMemo() {
+        const list = state.memos || [];
+        const left = list.filter(m => !m.done).length;
+        $('memo-count').textContent = list.length ? `${left}개 남음` : '';
+        $('memo-add').innerHTML = memoAdding
+          ? `<form data-memo-form class="add-form">
+               <input type="text" id="memo-input" class="inp" placeholder="예: 지퍼백 사기" maxlength="60" enterkeyhint="done" autocomplete="off" />
+               <button type="submit" class="btn-primary">추가</button>
+             </form>` : '';
+        const ordered = list.filter(m => !m.done).concat(list.filter(m => m.done));
+        $('memo-list').innerHTML = ordered.length ? ordered.map(m => `
+          <div class="task-item">
+            <button type="button" class="task-toggle" data-tog-memo="${m.id}">
+              <span class="task-txt ${m.done ? 'done' : ''}">${esc(m.text)}</span>
+              <span class="chk ${m.done ? 'on' : ''}">${m.done ? CHECK_SVG : ''}</span>
+            </button>
+            <button type="button" class="task-del" data-del-memo="${m.id}" aria-label="삭제">×</button>
+          </div>`).join('')
+          : (memoAdding ? '' : '<div class="memo-empty">지퍼백 사기처럼 작지만<br>까먹기 쉬운 일을 적어 두세요</div>');
+        if (memoAdding && document.activeElement !== $('memo-input')) $('memo-input')?.focus();
+      }
+
       function isBusyEditing() {
         const modalOpen = !!document.querySelector('.modal-bg:not(.hidden)');
         const ae = document.activeElement;
-        return modalOpen || !!addTaskBid || (ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT'));
+        return modalOpen || !!addTaskBid || memoAdding || (ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT'));
       }
 
       async function syncFromSupabase() {
@@ -1478,6 +1538,7 @@
         renderTimer(blocks);
         renderCondition();
         renderSchedule(blocks);
+        renderMemo();
       }
 
       const CHECK_SVG = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L4.8 8.5L9.5 3.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -1968,18 +2029,29 @@
       }
 
       // ===== TAB 4: INSIGHTS =====
-      let condRange = 'day', doneRange = 'day';
+      let condRange = 'day', doneRange = 'day', condOffset = 0;
       const RANGE_NAME = { day: '오늘', week: '이번 주', month: '이번 달' };
       const DOW_NAME = ['일', '월', '화', '수', '목', '금', '토'];
       const lvLabel = v => v < 1.5 ? '소진' : v < 2.5 ? '보통' : '여유';
       const fmtShort = m => m < 60 ? `${Math.round(m)}분` : `${Math.round(m / 6) / 10}시간`;
 
-      function rangeKeys(kind) {
+      // off = how many days/weeks/months back from the current one (0 = current)
+      function rangeKeys(kind, off = 0) {
         const t = new Date();
-        if (kind === 'day') return [dateKey(t)];
-        if (kind === 'week') { const st = getSunday(t); return Array.from({ length: 7 }, (_, i) => dateKey(addDays(st, i))); }
-        const dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
-        return Array.from({ length: dim }, (_, i) => dateKey(new Date(t.getFullYear(), t.getMonth(), i + 1)));
+        if (kind === 'day') return [dateKey(addDays(t, off))];
+        if (kind === 'week') { const st = getSunday(addDays(t, off * 7)); return Array.from({ length: 7 }, (_, i) => dateKey(addDays(st, i))); }
+        const y = t.getFullYear(), m = t.getMonth() + off;
+        const dim = new Date(y, m + 1, 0).getDate();
+        return Array.from({ length: dim }, (_, i) => dateKey(new Date(y, m, i + 1)));
+      }
+      function condLabelText() {
+        const keys = rangeKeys(condRange, condOffset);
+        const f = k => { const d = parseKey(k); return `${d.getMonth() + 1}/${d.getDate()}`; };
+        const yr = k => parseKey(k).getFullYear() !== new Date().getFullYear() ? `${parseKey(k).getFullYear()}년 ` : '';
+        if (condRange === 'day') { const d = parseKey(keys[0]); return `${yr(keys[0])}${f(keys[0])}(${DOW_NAME[d.getDay()]})${condOffset === 0 ? ' · 오늘' : ''}`; }
+        if (condRange === 'week') return `${yr(keys[0])}${f(keys[0])} – ${f(keys[6])}${condOffset === 0 ? ' · 이번 주' : ''}`;
+        const d = parseKey(keys[0]);
+        return `${d.getFullYear()}년 ${d.getMonth() + 1}월${condOffset === 0 ? ' · 이번 달' : ''}`;
       }
 
       // Only days that already have a saved schedule can hold records (does not create default days)
@@ -2042,7 +2114,9 @@
         }).join('') : `<div style="padding:20px 0; text-align:center; color:var(--muted); font-size:13px;">기록 없음</div>`;
 
         // ----- 컨디션 흐름 -----
-        const keys = rangeKeys(condRange);
+        const keys = rangeKeys(condRange, condOffset);
+        $('cond-label').textContent = condLabelText();
+        $('cond-next').disabled = condOffset >= 0;
         const W = 340, H = 130, pL = 34, pR = 14, pT = 16, pB = 24, cW = W - pL - pR, cH = H - pT - pB;
         const yF = lv => pT + cH - ((lv - 1) / 2) * cH;
         let svg = `
@@ -2474,7 +2548,7 @@
         const rb = e.target.closest('.rng-btn');
         if (rb) {
           const which = rb.closest('[data-rng]').dataset.rng;
-          if (which === 'cond') condRange = rb.dataset.r; else doneRange = rb.dataset.r;
+          if (which === 'cond') { condRange = rb.dataset.r; condOffset = 0; } else doneRange = rb.dataset.r;
           renderInsights();
           return;
         }
@@ -2577,6 +2651,33 @@
           }
           addTaskBid = null; renderToday();
         }
+      });
+
+      document.addEventListener('click', e => {
+        const cn = e.target.closest('#cond-prev, #cond-next');
+        if (!cn || cn.disabled) return;
+        condOffset = Math.min(0, condOffset + (cn.id === 'cond-prev' ? -1 : 1));
+        renderInsights();
+      });
+
+      // ----- later to-dos -----
+      document.addEventListener('click', e => {
+        if (e.target.closest('#btn-add-memo')) { memoAdding = !memoAdding; renderMemo(); return; }
+        const tg = e.target.closest('[data-tog-memo]');
+        if (tg) { const m = state.memos.find(x => x.id === tg.dataset.togMemo); if (m) { m.done = !m.done; saveState(); renderMemo(); } return; }
+        const dl = e.target.closest('[data-del-memo]');
+        if (dl) { state.memos = state.memos.filter(x => x.id !== dl.dataset.delMemo); saveState(); renderMemo(); }
+      });
+      document.addEventListener('submit', e => {
+        const f = e.target.closest('[data-memo-form]');
+        if (!f) return;
+        e.preventDefault();
+        const inp = $('memo-input'), v = inp.value.trim();
+        if (v) { state.memos.push({ id: 'm_' + Date.now(), text: v, done: false }); saveState(); inp.value = ''; renderMemo(); }
+      });
+      document.addEventListener('focusout', e => {
+        if (e.target.id !== 'memo-input') return;
+        setTimeout(() => { const i = $('memo-input'); if (memoAdding && (!i || (!i.value.trim() && document.activeElement !== i && !document.activeElement?.closest('[data-memo-form]')))) { memoAdding = false; renderMemo(); } }, 150);
       });
 
       // Periodic refresh: skipped while a modal is open or an input is focused,

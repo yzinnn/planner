@@ -181,6 +181,13 @@
       .grid-insights { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 22px; align-items: start; }
       .grid-settings { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
     }
+    /* Wide PC: three columns (focus | schedule | later to-dos). Narrower PC keeps the right column stacked. */
+    @media (min-width: 1280px) {
+      .grid-today { grid-template-columns: 356px minmax(0, 1.15fr) minmax(0, 1fr); }
+      .today-right-col { display: contents; }
+      .today-right-col .today-right-card { flex: none; height: 100%; }
+      .memo-card { flex: none; height: 100%; }
+    }
     /* Mobile: schedule list expanded by default, scrollable so current block starts at top */
     @media (max-width: 899px) {
       .today-left, .today-right-col { display: contents; }

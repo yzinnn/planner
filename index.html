@@ -197,7 +197,7 @@
       background: var(--card); border: 1px solid var(--border);
       border-radius: 20px; box-shadow: var(--shadow); min-width: 0;
     }
-    .pad { padding: 16px 14px; }
+    .pad { padding: 18px 20px; }
     .btn-primary {
       background: var(--btn-bg); color: var(--btn-text);
       border: var(--btn-border-w) solid var(--btn-border); font-weight: 500;
@@ -270,16 +270,21 @@
     .head-r { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .wk-label { font-size: 16px; padding-left: 6px; white-space: nowrap; }
     .focus-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .focus-now { display: flex; align-items: center; gap: 8px; flex-shrink: 0; padding-left: 6px; }
+    .focus-now { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .tag-btn {
+      height: 32px; padding: 0 10px; border-radius: 12px; font-size: 12.5px; font-weight: 500; white-space: nowrap;
+      color: var(--sec-text); background: var(--card); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; flex-shrink: 0;
+    }
     #focus-tag { font-size: 11.5px; }
-    #today-clock { font-size: 13.5px; color: var(--text); }
+    #today-clock { font-size: 13.5px; color: var(--text); font-variant-numeric: tabular-nums; min-height: 32px; padding: 0 10px; border-radius: 12px; background: var(--sec-bg); display: inline-flex; align-items: center; }
     .focus-chip {
       display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 32px; padding: 0 10px;
       border-radius: 12px; background: var(--sec-bg);
     }
     #focus-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
     #focus-title { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-    #focus-range { font-size: 11.5px; color: var(--sec-text); flex-shrink: 0; }
+    #focus-range { font-variant-numeric: tabular-nums; font-size: 11.5px; color: var(--sec-text); flex-shrink: 0; }
     .tag {
       font-size: 11px; color: var(--sec-text); background: var(--sec-bg);
       padding: 1px 8px; border-radius: 999px; flex-shrink: 0; white-space: nowrap;
@@ -331,7 +336,7 @@
     /* Compact schedule list with a vertical time line */
     .tl-head {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 8px 10px 8px 16px; border-bottom: 1px solid var(--hairline); flex-shrink: 0;
+      padding: 8px 14px 8px 20px; border-bottom: 1px solid var(--hairline); flex-shrink: 0;
     }
     #sched-toggle {
       flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 10px; text-align: left;
@@ -340,10 +345,10 @@
     .sched-meta { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
     .caret { width: 22px; height: 22px; color: var(--sec-text); flex-shrink: 0; margin-left: auto; transition: transform 0.2s ease; }
     .caret.open { transform: rotate(180deg); }
-    .tl-body { padding: 6px 8px 10px; position: relative; }
+    .tl-body { padding: 6px 14px 10px; position: relative; --dotx: 32px; }
     .sc-row {
       display: grid; grid-template-columns: 8px minmax(0, 1fr) 36px; align-items: center; gap: 10px;
-      width: 100%; min-height: 56px; padding: 0 2px 0 10px; border-radius: 12px; text-align: left;
+      width: 100%; min-height: 56px; padding: 0 2px 0 14px; border-radius: 12px; text-align: left;
     }
     .sc-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
     .sc-sub { color: var(--sec-text); }
@@ -360,11 +365,11 @@
     .sc-time { font-size: 11.5px; color: var(--muted); }
     .sc-name { font-size: 14px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .sc-meta { font-size: 11.5px; color: var(--muted); }
-    .tl-line, .tl-prog { position: absolute; left: 21px; width: 2px; border-radius: 2px; z-index: 1; pointer-events: none; }
+    .tl-line, .tl-prog { position: absolute; left: calc(var(--dotx) - 1px); width: 2px; border-radius: 2px; z-index: 1; pointer-events: none; }
     .tl-line { background: var(--border); }
     .tl-prog { background: var(--accent); opacity: 0.85; }
     .tl-now {
-      position: absolute; left: 15px; width: 14px; height: 14px; border-radius: 50%;
+      position: absolute; left: calc(var(--dotx) - 7px); width: 14px; height: 14px; border-radius: 50%;
       background: var(--accent); border: 2.5px solid var(--card);
       box-shadow: 0 0 0 1.5px var(--accent); z-index: 5; pointer-events: none;
     }
@@ -560,13 +565,14 @@
             <div class="card pad">
               <div class="focus-head">
                 <div class="focus-now">
-                  <span id="today-clock" class="mono"></span>
+                  <span id="today-clock"></span>
                   <span id="focus-tag" class="tag hidden"></span>
+                  <button type="button" id="focus-add-now" class="tag-btn hidden">+ 일정 추가</button>
                 </div>
                 <button type="button" id="focus-chip" class="focus-chip">
                   <span id="focus-dot"></span>
                   <span id="focus-title"></span>
-                  <span id="focus-range" class="mono"></span>
+                  <span id="focus-range"></span>
                 </button>
               </div>
               <div id="focus-timer" class="mono timer-digits">00:00:00</div>
@@ -694,7 +700,7 @@
 
       <!-- TAB 4: 분석 -->
       <section id="view-insights" class="hidden">
-        <div class="card pad" style="margin-bottom:12px;">
+        <div class="card pad" style="margin-bottom:12px; padding:22px 24px;">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
             <div>
               <div style="font-size:12px; color:var(--muted);">오늘 실천 점수</div>
@@ -705,7 +711,7 @@
               <div id="score-week" class="mono w500" style="font-size:17px; margin-top:4px;">0점</div>
             </div>
           </div>
-          <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--hairline); font-size:11.5px; color:var(--muted);">
+          <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--hairline); font-size:11.5px; color:var(--muted);">
             완료 +5점 · 여기까지 +3점 · 5분만 달성 +2점
           </div>
         </div>
@@ -1482,6 +1488,7 @@
           $('focus-title').textContent = '일정 없음';
           $('focus-title').className = 'w400';
           $('focus-tag').classList.add('hidden');
+          $('focus-add-now').classList.toggle('hidden', !isToday);
           $('focus-range').textContent = '';
           $('focus-timer').textContent = '00:00:00';
           $('focus-remain').textContent = '';
@@ -1503,23 +1510,24 @@
 
         const isActiveTimerForThis = isToday && timer.running && timer.date === todayK && timer.blockId === b.id;
 
+        let tag = '', showAdd = false;
         if (isToday) {
-          let tag;
+          const cur = nowMin();
           if (isActiveTimerForThis) {
             if (timer.paused) tag = '일시정지';
             else if (timer.fiveMin) tag = timerSec() >= 300 ? '5분 달성' : '5분만';
             else tag = '진행 중';
           } else if (isFinished(b)) {
             tag = b.status === 'done' ? '완료' : '여기까지';
-          } else {
-            const cur = nowMin();
-            tag = (b.startMin <= cur && cur < b.endMin) ? '지금' : (b.startMin > cur ? '예정' : '지난');
+          } else if (b.startMin <= cur && cur < b.endMin) {
+            tag = '지금';
+          } else if (!blocks.some(x => x.startMin <= cur && cur < x.endMin)) {
+            showAdd = true; // nothing is planned right now
           }
-          $('focus-tag').textContent = tag;
-          $('focus-tag').classList.remove('hidden');
-        } else {
-          $('focus-tag').classList.add('hidden');
         }
+        $('focus-tag').textContent = tag;
+        $('focus-tag').classList.toggle('hidden', !tag);
+        $('focus-add-now').classList.toggle('hidden', !showAdd);
 
         if (isActiveTimerForThis) {
           $('focus-timer').textContent = fmtTimer(timerSec());
@@ -1595,9 +1603,7 @@
           let i = 0;
           for (let j = 0; j < blocks.length; j++) if (blocks[j].startMin <= cur) i = j;
           if (i === blocks.length - 1) {
-            const b = blocks[i];
-            const f = Math.min(1, Math.max(0, (cur - b.startMin) / Math.max(1, b.endMin - b.startMin)));
-            y = cy(rows[i]) + f * (rows[i].offsetHeight / 2);
+            y = cy(rows[i]);
           } else {
             const a = blocks[i], n = blocks[i + 1];
             const f = Math.min(1, Math.max(0, (cur - a.startMin) / Math.max(1, n.startMin - a.startMin)));
@@ -1933,6 +1939,7 @@
       let condRange = 'day', doneRange = 'day';
       const RANGE_NAME = { day: '오늘', week: '이번 주', month: '이번 달' };
       const DOW_NAME = ['일', '월', '화', '수', '목', '금', '토'];
+      const lvLabel = v => v < 1.5 ? '소진' : v < 2.5 ? '보통' : '여유';
       const fmtShort = m => m < 60 ? `${Math.round(m)}분` : `${Math.round(m / 6) / 10}시간`;
 
       function rangeKeys(kind) {
@@ -2023,20 +2030,24 @@
             <text x="${W - pR}" y="${H - 6}" font-size="10" fill="var(--muted)" text-anchor="end">24:00</text>
           `;
           const logs = state.condLogs.filter(l => l.date === keys[0]).sort((a, b) => a.minutes - b.minutes);
-          pts = logs.map(l => ({ x: xF(l.minutes), y: yF(l.level) }));
+          pts = logs.map(l => ({ x: xF(l.minutes), y: yF(l.level), tip: `${l.time} · ${l.label}` }));
         } else {
           const n = keys.length;
           const xI = i => pL + (n > 1 ? i / (n - 1) : 0.5) * cW;
           keys.forEach((k, i) => {
             const ls = state.condLogs.filter(l => l.date === k);
-            if (ls.length) pts.push({ x: xI(i), y: yF(ls.reduce((s, l) => s + l.level, 0) / ls.length) });
+            if (ls.length) {
+              const avg = ls.reduce((s, l) => s + l.level, 0) / ls.length;
+              const dd = parseKey(k);
+              pts.push({ x: xI(i), y: yF(avg), tip: `${dd.getMonth() + 1}/${dd.getDate()}(${DOW_NAME[dd.getDay()]}) · ${lvLabel(avg)} (평균 ${avg.toFixed(1)}, ${ls.length}회)` });
+            }
             const label = condRange === 'week' ? DOW_NAME[parseKey(k).getDay()] : ((i + 1) % 5 === 0 || i === 0 ? String(i + 1) : '');
             if (label) svg += `<text x="${xI(i)}" y="${H - 6}" font-size="10" fill="var(--muted)" text-anchor="middle">${label}</text>`;
           });
         }
         if (pts.length) {
           svg += `<path d="${pts.map((p, i) => `${i ? 'L' : 'M'} ${p.x} ${p.y}`).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2" />`;
-          svg += pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="var(--card)" stroke="var(--accent)" stroke-width="2" />`).join('');
+          svg += pts.map(p => `<g><title>${p.tip}</title><circle cx="${p.x}" cy="${p.y}" r="11" fill="transparent" /><circle cx="${p.x}" cy="${p.y}" r="3.5" fill="var(--card)" stroke="var(--accent)" stroke-width="2" /></g>`).join('');
         } else {
           svg += `<text x="${pL + cW / 2}" y="${pT + cH / 2 + 4}" font-size="12" fill="var(--muted)" text-anchor="middle">기록 없음</text>`;
         }
@@ -2307,6 +2318,7 @@
       });
 
       $('btn-add-block').addEventListener('click', () => openBlockModal());
+      $('focus-add-now').addEventListener('click', () => openBlockModal(null, Math.min(1380, Math.ceil(nowMin() / 10) * 10), null, getTodayKey()));
       $('focus-chip').addEventListener('click', () => { if (selBlockId) openBlockModal(selBlockId); });
       $('mb-close').addEventListener('click', () => $('modal-block').classList.add('hidden'));
       // Time fields: type digits only ("1910" -> 19:10). End time follows the start until it is edited by hand.

@@ -869,7 +869,7 @@
         <div style="display:flex; gap:10px;">
           <button type="button" id="bf-delete" class="btn-sec hidden">삭제</button>
           <button type="button" id="bf-actual" class="btn-sec hidden">실천 기록</button>
-          <button type="submit" class="btn-primary" style="margin-left:auto; min-width:120px;">저장</button>
+          <button type="submit" id="bf-submit" class="btn-primary" style="margin-left:auto; min-width:120px;">저장</button>
         </div>
       </form>
     </div>
@@ -1491,9 +1491,9 @@
         const cur = nowMinF();
         const running = timer.running && timer.date === getTodayKey() && timer.blockId === b.id;
         if (running) el.textContent = cur < b.endMin ? `종료 ${minToTime(b.endMin)}까지 ${fmtDur(Math.ceil(b.endMin - cur))}` : `종료 시각(${minToTime(b.endMin)}) 지남`;
-        else if (isFinished(b)) el.textContent = '이미 기록한 일정입니다';
+        else if (isFinished(b) && cur >= b.endMin) el.textContent = '이미 기록한 일정입니다';
         else if (cur < b.startMin) el.textContent = `${fmtDur(Math.ceil(b.startMin - cur))} 후 ${minToTime(b.startMin)}부터 시작할 수 있습니다`;
-        else if (cur < b.endMin) el.textContent = `종료 ${minToTime(b.endMin)}까지 ${fmtDur(Math.ceil(b.endMin - cur))}`;
+        else if (cur < b.endMin) el.textContent = isFinished(b) ? `이어서 시작할 수 있습니다 · 종료 ${minToTime(b.endMin)}까지 ${fmtDur(Math.ceil(b.endMin - cur))}` : `종료 ${minToTime(b.endMin)}까지 ${fmtDur(Math.ceil(b.endMin - cur))}`;
         else el.textContent = `종료 시각(${minToTime(b.endMin)})이 지나 시작할 수 없습니다`;
       }
 
@@ -1560,7 +1560,7 @@
         // Completion buttons only work while this block's timer is actually running
         $('btn-partial').disabled = !isActiveTimerForThis;
         const cn = nowMin();
-        const blocked = isToday && !isActiveTimerForThis && (isFinished(b) || cn < b.startMin || cn >= b.endMin);
+        const blocked = isToday && !isActiveTimerForThis && (cn < b.startMin || cn >= b.endMin);
         $('btn-mid').disabled = !isToday || blocked;
         $('btn-right').disabled = !isToday || blocked;
         updateRemain();
@@ -1729,7 +1729,6 @@
         const sb = blocks.find(b => b.id === selBlockId);
         if (!sb) return;
         const cn = nowMin();
-        if (isFinished(sb)) { toast('이미 기록한 일정입니다'); renderTimer(blocks); return; }
         if (cn < sb.startMin) { toast(`${minToTime(sb.startMin)}부터 시작할 수 있습니다`); renderTimer(blocks); return; }
         if (cn >= sb.endMin) { toast('종료 시각이 지난 일정은 시작할 수 없습니다'); renderTimer(blocks); return; }
 
@@ -1779,14 +1778,17 @@
         const isSameRunning = timer.running && timer.date === todayK && timer.blockId === b.id;
         if (!isSameRunning) { toast('먼저 시작을 눌러 주세요'); return; }
         const dur = Math.max(1, Math.round(timerSec() / 60));
-        b.status = status;
-        b.actualStartMin = timer.startM;
-        b.actualDurationMin = dur;
+        const again = hasActual(b);
+        const prevDur = again ? b.actualDurationMin : 0;
+        const prevStart = (again && b.actualStartMin !== null && b.actualStartMin !== undefined) ? b.actualStartMin : timer.startM;
+        b.status = (again && b.status === 'done') ? 'done' : status;
+        b.actualStartMin = Math.min(prevStart, timer.startM);
+        b.actualDurationMin = prevDur + dur;
         resetTimerState();
         resetSelection();
         saveState();
         renderToday();
-        toast(status === 'done' ? '완료 기록됨 (+5점)' : '여기까지 기록됨 (+3점)');
+        toast(again ? `이어서 기록됨 (누적 ${fmtDur(b.actualDurationMin)})` : (status === 'done' ? '완료 기록됨 (+5점)' : '여기까지 기록됨 (+3점)'));
       }
 
       // ===== TAB 2: WEEKLY =====
@@ -2169,7 +2171,10 @@
         el.value = v;
       }
 
+      let modalAutoStart = false;
       function openBlockModal(bid = null, preS = null, preE = null, dk = null) {
+        modalAutoStart = false;
+        $('bf-submit').textContent = '저장';
         blockDate = dk || viewKey;
         const list = getBlocks(blockDate);
         const b = bid ? list.find(x => x.id === bid) : null;
@@ -2377,7 +2382,11 @@
       });
 
       $('btn-add-block').addEventListener('click', () => openBlockModal());
-      $('focus-add-now').addEventListener('click', () => openBlockModal(null, Math.min(1380, Math.ceil(nowMin() / 10) * 10), null, getTodayKey()));
+      $('focus-add-now').addEventListener('click', () => {
+        const busy = timer.running;
+        openBlockModal(null, Math.min(1439, nowMin()), null, getTodayKey());
+        if (!busy) { modalAutoStart = true; $('bf-submit').textContent = '저장하고 시작'; }
+      });
       $('focus-chip').addEventListener('click', () => { if (selBlockId) openBlockModal(selBlockId); });
       $('mb-close').addEventListener('click', () => $('modal-block').classList.add('hidden'));
       // Time fields: type digits only ("1910" -> 19:10). End time follows the start until it is edited by hand.
@@ -2413,6 +2422,11 @@
           const nid = 'b_' + Date.now();
           blocks.push({ id: nid, catId, title, startMin: s, endMin: en, fixed, status: 'todo', actualStartMin: null, actualDurationMin: 0, tasks: [] });
           if (blockDate === viewKey) { selBlockId = nid; manualSel = true; addTaskBid = null; }
+          if (modalAutoStart && blockDate === getTodayKey() && !timer.running && s <= nowMin() && nowMin() < en) {
+            saveState(); $('modal-block').classList.add('hidden'); modalAutoStart = false;
+            startTimer(false); toast('저장하고 시작했습니다');
+            return;
+          }
         }
         saveState(); $('modal-block').classList.add('hidden'); refreshAfterBlockChange(); toast('저장됨');
       });

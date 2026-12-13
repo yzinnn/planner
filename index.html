@@ -6,8 +6,7 @@
   <title>Dayflow</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@300;400;500&family=Noto+Serif+KR:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     :root, [data-theme="pink-white"] {
       --bg: #FCECEE;
@@ -88,7 +87,7 @@
     html, body {
       margin: 0; padding: 0; width: 100%; max-width: 100vw; overflow-x: hidden;
       background: var(--bg); color: var(--text);
-      font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+      font-family: "부산단디명조", "BusanDandiMyeongjo", "Busan Dandi Myeongjo", "Gowun Batang", "Noto Serif KR", serif;
       font-weight: 400; font-size: 13.5px; line-height: 1.5; letter-spacing: -0.015em;
       -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: break-word;
       -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
@@ -101,7 +100,7 @@
     }
     button:active:not(:disabled) { transform: scale(0.97); }
     button:disabled { opacity: 0.42; cursor: not-allowed !important; pointer-events: auto; }
-    .mono { font-family: inherit; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
     .w300 { font-weight: 300; }
     .w400 { font-weight: 400; }
     .w500 { font-weight: 500; }
@@ -194,7 +193,6 @@
       .today-left, .today-right-col { display: contents; }
       .ord-focus { order: 1; } .ord-cond { order: 2; } .memo-card { order: 3; } #sched-card { order: 4; }
       .today-right-card.collapsed #timeline-list { display: none; }
-      .today-right-card.collapsed .ev-strip { display: none; }
       .today-right-card.collapsed .tl-head { border-bottom: none; }
       #timeline-list { max-height: 300px; overflow-y: auto; position: relative; }
     }
@@ -418,18 +416,13 @@
     .week-head { border-bottom: 1px solid var(--hairline); }
     .week-day-h {
       padding: 6px 2px; border-left: 1px solid var(--hairline);
-      display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
     }
     .week-day-n {
       display: flex; align-items: center; justify-content: center;
       width: 26px; height: 26px; border-radius: 50%; font-size: 12px;
     }
     .week-day-n.today { background: var(--accent); color: #FFFFFF; font-weight: 600; }
-    .wk-ev {
-      width: 92%; padding: 1px 4px; border-radius: 5px; font-size: 10px; line-height: 1.35;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text);
-    }
-    .wk-ev-more { font-size: 10px; color: var(--muted); line-height: 1.2; }
     .week-tcell { height: var(--wpx); padding: 4px 6px 0 0; text-align: right; font-size: 10.5px; color: var(--muted); border-bottom: 1px solid var(--hairline); }
     .week-col { position: relative; border-left: 1px solid var(--hairline); min-width: 0; }
     .week-hline { height: var(--wpx); border-bottom: 1px solid var(--hairline); }
@@ -524,15 +517,6 @@
     input[type="date"].inp { text-align: center; text-align-last: center; }
     input[type="date"].inp::-webkit-date-and-time-value { text-align: center; }
     select.inp { text-align: center; text-align-last: center; }
-    #modal-ev input.mono.inp { text-align: center; }
-
-    /* month events shown on the today tab (linked to the 일정 tab) */
-    .ev-strip { display: flex; flex-direction: column; gap: 2px; padding: 8px 18px 6px; border-bottom: 1px solid var(--hairline); flex-shrink: 0; }
-    .ev-row { display: flex; align-items: center; gap: 8px; min-height: 34px; width: 100%; text-align: left; font-size: 13px; padding: 0 2px; border-radius: 10px; }
-    .ev-row i { width: 3px; height: 18px; border-radius: 2px; flex-shrink: 0; }
-    .ev-row .ev-t { font-size: 11.5px; color: var(--muted); flex-shrink: 0; }
-    .ev-row .ev-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .ev-row.past { opacity: 0.5; }
 
     /* analysis tab */
     .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
@@ -550,38 +534,6 @@
     .kpi-vc { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 64px; }
     .card-ttl { font-size: 16px; line-height: 1.2; }
     .grid-insights .card.pad { padding-top: 12px; }
-
-    /* ---- v28 ---- */
-    /* time line drawn per row with CSS (no pixel measuring), so it cannot drift away from the dots */
-    .sc-row, .now-row { position: relative; }
-    .sc-row::before, .sc-row::after, .now-row::before, .now-row::after {
-      content: ""; position: absolute; left: 17px; width: 2px; z-index: 1; pointer-events: none;
-    }
-    .sc-row::before, .now-row::before { top: 0; bottom: 50%; background: var(--tc, var(--border)); }
-    .sc-row::after, .now-row::after { top: 50%; bottom: 0; background: var(--bc, var(--border)); }
-    .sc-row.first::before, .now-row.first::before, .sc-row.last::after, .now-row.last::after { display: none; }
-    .sc-dot.now { width: 12px; height: 12px; margin-left: -2px; box-shadow: 0 0 0 2.5px var(--card), 0 0 0 4.5px var(--accent); }
-    .now-row { display: grid; grid-template-columns: 8px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 32px; padding: 0 2px 0 14px; }
-    .now-dot { justify-self: center; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2.5px solid var(--card); box-shadow: 0 0 0 1.5px var(--accent); position: relative; z-index: 3; }
-    .now-txt { font-size: 12px; font-weight: 500; color: var(--accent); }
-
-    /* focus head: current task on the left, big clock on the right */
-    .focus-head { gap: 8px; }
-    .focus-chip { flex: 1 1 auto; min-height: 44px; text-align: left; }
-    #focus-title { font-size: 16px; }
-    #focus-range { font-size: 13px; }
-    #focus-dot { width: 9px; height: 9px; }
-    #today-clock { font-size: 22px; font-weight: 500; min-height: 44px; padding: 0 12px; border-radius: 14px; flex-shrink: 0; }
-    #focus-tag { font-size: 11.5px; }
-
-    /* block modal */
-    .lbl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .lbl-row .label { margin-bottom: 6px; }
-    .now-chk { display: inline-flex; align-items: center; gap: 5px; margin-bottom: 6px; font-size: 12.5px; color: var(--sec-text); cursor: pointer; user-select: none; }
-    .now-chk input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
-    #bf-start[readonly] { opacity: 0.6; }
-    #bf-chips { gap: 6px; }
-    #bf-chips .cat-chip { height: 34px; padding: 0 10px; font-size: 12.5px; gap: 5px; border-radius: 10px; }
   </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -592,7 +544,7 @@
       <div class="top-nav-inner">
         <button type="button" class="m-tab active" data-tab="today">오늘</button>
         <button type="button" class="m-tab" data-tab="week">주간</button>
-        <button type="button" class="m-tab" data-tab="plan">달력</button>
+        <button type="button" class="m-tab" data-tab="plan">일정</button>
         <button type="button" class="m-tab" data-tab="insights">분석</button>
         <button type="button" class="m-tab" data-tab="settings">설정</button>
       </div>
@@ -605,7 +557,7 @@
         <div class="side-nav">
           <button type="button" class="s-tab active" data-tab="today">오늘</button>
           <button type="button" class="s-tab" data-tab="week">주간</button>
-          <button type="button" class="s-tab" data-tab="plan">달력</button>
+          <button type="button" class="s-tab" data-tab="plan">일정</button>
           <button type="button" class="s-tab" data-tab="insights">분석</button>
           <button type="button" class="s-tab" data-tab="settings">설정</button>
         </div>
@@ -634,19 +586,21 @@
             <!-- Focus Card: what is happening right now -->
             <div class="card pad ord-focus">
               <div class="focus-head">
+                <div class="focus-now">
+                  <span id="today-clock"></span>
+                  <span id="focus-tag" class="tag hidden"></span>
+                  <button type="button" id="focus-add-now" class="tag-btn hidden">+ 일정 추가</button>
+                </div>
                 <button type="button" id="focus-chip" class="focus-chip">
                   <span id="focus-dot"></span>
                   <span id="focus-title"></span>
                   <span id="focus-range"></span>
                 </button>
-                <span id="focus-tag" class="tag hidden"></span>
-                <span id="today-clock"></span>
               </div>
-              <button type="button" id="focus-add-now" class="add-ghost hidden" style="margin-top:10px;">+ 일정 추가</button>
               <div id="focus-timer" class="mono timer-digits">00:00:00</div>
               <div id="focus-remain" class="mono remain"></div>
               <div class="grid-3">
-                <button type="button" id="btn-partial" class="btn-sec">완료</button>
+                <button type="button" id="btn-partial" class="btn-sec">여기까지</button>
                 <button type="button" id="btn-right" class="btn-sec">5분만</button>
                 <button type="button" id="btn-mid" class="btn-primary">시작</button>
               </div>
@@ -681,7 +635,6 @@
               </button>
               <button type="button" id="btn-add-block" class="btn-sm">+ 추가</button>
             </div>
-            <div id="ev-strip" class="ev-strip hidden"></div>
             <div id="timeline-list" class="tl-body"></div>
           </div>
 
@@ -689,7 +642,7 @@
           <div id="memo-card" class="card memo-card">
             <div class="tl-head">
               <div class="memo-ttl">
-                <span class="sched-name">Tasks</span>
+                <span class="sched-name">나중에 할 일</span>
                 <span id="memo-count" class="mono sched-meta"></span>
               </div>
               <button type="button" id="btn-add-memo" class="btn-sm">+ 추가</button>
@@ -941,7 +894,7 @@
         </div>
         <div>
           <div class="row-2">
-            <div><div class="lbl-row"><label class="label" for="bf-start">시작 (예: 1910)</label><label id="bf-now-wrap" class="now-chk"><input type="checkbox" id="bf-now" />지금</label></div><input type="text" id="bf-start" class="inp mono" inputmode="numeric" placeholder="19:10" maxlength="5" autocomplete="off" /></div>
+            <div><label class="label" for="bf-start">시작 (예: 1910)</label><input type="text" id="bf-start" class="inp mono" inputmode="numeric" placeholder="19:10" maxlength="5" autocomplete="off" /></div>
             <div><label class="label" for="bf-end">종료 (예: 2030)</label><input type="text" id="bf-end" class="inp mono" inputmode="numeric" placeholder="20:30" maxlength="5" autocomplete="off" /></div>
           </div>
           <div class="chip-wrap" style="margin-top:8px;">
@@ -956,7 +909,6 @@
           <span>주요 일정 · 시험 등 (굵게 표시)</span>
         </label>
         <div style="display:flex; gap:10px;">
-          <button type="button" id="bf-startnow" class="btn-sec hidden">지금 시작</button>
           <button type="button" id="bf-delete" class="btn-sec hidden">삭제</button>
           <button type="button" id="bf-actual" class="btn-sec hidden">실천 기록</button>
           <button type="submit" id="bf-submit" class="btn-primary" style="margin-left:auto; min-width:120px;">저장</button>
@@ -1007,13 +959,6 @@
           <div><label class="label" for="ev-cat">카테고리</label><select id="ev-cat" class="inp"></select></div>
         </div>
         <div><label class="label" for="ev-title">일정</label><input type="text" id="ev-title" class="inp" placeholder="일정 이름" required /></div>
-        <div>
-          <div class="row-2">
-            <div><label class="label" for="ev-start">시작 시간 (선택)</label><input type="text" id="ev-start" class="inp mono" inputmode="numeric" placeholder="19:00" maxlength="5" autocomplete="off" /></div>
-            <div><label class="label" for="ev-end">종료 시간 (선택)</label><input type="text" id="ev-end" class="inp mono" inputmode="numeric" placeholder="20:00" maxlength="5" autocomplete="off" /></div>
-          </div>
-          <div style="font-size:11.5px; color:var(--muted); margin-top:6px;">비워 두면 종일 일정으로 표시됩니다. 1900처럼 숫자만 입력해도 됩니다.</div>
-        </div>
         <div class="row-2">
           <div>
             <label class="label" for="ev-repeat">반복</label>
@@ -1567,12 +1512,11 @@
           }
           const cur = nowMin();
           const curB = blocks.find(b => b.startMin <= cur && cur < b.endMin);
-          // a block that is only partly done stays in focus, so it can be started and stopped freely inside its slot
-          if (curB && curB.status !== 'done') return curB.id;
+          if (curB && !isFinished(curB)) return curB.id;
           const nextB = blocks.find(b => b.startMin > cur && !isFinished(b));
           if (nextB) return nextB.id;
           if (curB) return curB.id;
-          return null; // nothing running or coming up: the card offers to add something
+          return blocks[blocks.length - 1].id;
         }
         return blocks[0].id;
       }
@@ -1600,52 +1544,47 @@
 
         renderTimer(blocks);
         renderCondition();
-        renderEvStrip();
         renderSchedule(blocks);
         renderMemo();
       }
 
       const CHECK_SVG = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L4.8 8.5L9.5 3.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
-      // Gentle status line under the timer. It never blocks anything; it only says what will happen.
+      // Remaining time until the planned end. The planned end never moves, even if the start was late.
       function updateRemain() {
         const el = $('focus-remain');
         if (!el) return;
-        if (viewKey !== getTodayKey()) { el.textContent = ''; return; }
         const b = getBlocks(viewKey).find(x => x.id === selBlockId);
-        if (!b) { el.textContent = '진행 중인 일정이 없어요 · 시작하면 지금부터 새로 기록해요'; return; }
+        if (!b || viewKey !== getTodayKey()) { el.textContent = ''; return; }
         const cur = nowMinF();
         const running = timer.running && timer.date === getTodayKey() && timer.blockId === b.id;
-        const end = minToTime(b.endMin);
-        if (running) el.textContent = cur < b.endMin ? `종료 ${end}까지 ${fmtDur(Math.ceil(b.endMin - cur))}` : `계획한 종료 시각(${end})이 지났어요`;
-        else if (cur < b.startMin) el.textContent = `${minToTime(b.startMin)} 예정 · ${fmtDur(Math.ceil(b.startMin - cur))} 후 · 지금 시작해도 돼요`;
-        else if (cur < b.endMin) el.textContent = isFinished(b) ? `이어서 해도 돼요 · 종료 ${end}까지 ${fmtDur(Math.ceil(b.endMin - cur))}` : `종료 ${end}까지 ${fmtDur(Math.ceil(b.endMin - cur))}`;
-        else el.textContent = '끝난 일정이에요 · 시작하면 같은 내용으로 새 일정을 만들어요';
+        if (running) el.textContent = cur < b.endMin ? `종료 ${minToTime(b.endMin)}까지 ${fmtDur(Math.ceil(b.endMin - cur))}` : `종료 시각(${minToTime(b.endMin)}) 지남`;
+        else if (isFinished(b) && cur >= b.endMin) el.textContent = '이미 기록한 일정입니다';
+        else if (cur < b.startMin) el.textContent = `${fmtDur(Math.ceil(b.startMin - cur))} 후 ${minToTime(b.startMin)}부터 시작할 수 있습니다`;
+        else if (cur < b.endMin) el.textContent = isFinished(b) ? `이어서 시작할 수 있습니다 · 종료 ${minToTime(b.endMin)}까지 ${fmtDur(Math.ceil(b.endMin - cur))}` : `종료 ${minToTime(b.endMin)}까지 ${fmtDur(Math.ceil(b.endMin - cur))}`;
+        else el.textContent = `종료 시각(${minToTime(b.endMin)})이 지나 시작할 수 없습니다`;
       }
 
       function renderTimer(blocks) {
         const todayK = getTodayKey();
         const isToday = viewKey === todayK;
         const b = blocks.find(x => x.id === selBlockId);
-        const cn = nowMin();
-        const tickingToday = isToday && timer.running && timer.date === todayK;
-        const nothingNow = isToday && !blocks.some(x => x.startMin <= cn && cn < x.endMin && x.status !== 'done');
-        // Nothing planned for right now: offer to add something instead of blocking
-        $('focus-add-now').classList.toggle('hidden', !(nothingNow && !tickingToday));
 
         if (!b) {
           $('focus-dot').style.background = 'var(--muted)';
-          $('focus-title').textContent = '진행 중인 일정 없음';
+          $('focus-title').textContent = '일정 없음';
           $('focus-title').className = 'w400';
           $('focus-tag').classList.add('hidden');
+          $('focus-add-now').classList.toggle('hidden', !isToday);
           $('focus-range').textContent = '';
           $('focus-timer').textContent = '00:00:00';
+          $('focus-remain').textContent = '';
           $('btn-partial').disabled = true;
           $('btn-mid').textContent = '시작';
-          $('btn-mid').disabled = !isToday;
-          $('btn-right').disabled = !isToday;
+          $('btn-mid').disabled = true;
+          $('btn-right').textContent = '5분만';
+          $('btn-right').disabled = true;
           $('focus-tasks-wrap').classList.add('hidden');
-          updateRemain();
           return;
         }
 
@@ -1656,23 +1595,42 @@
         $('focus-title').className = b.fixed ? 'w700' : 'w500';
         $('focus-range').textContent = `${minToTime(b.startMin)}–${minToTime(b.endMin)}`;
 
-        const running = tickingToday && timer.blockId === b.id;
+        const isActiveTimerForThis = isToday && timer.running && timer.date === todayK && timer.blockId === b.id;
+
         let tag = '';
+        const showAdd = isToday && !isActiveTimerForThis && !blocks.some(x => x.startMin <= nowMin() && nowMin() < x.endMin);
         if (isToday) {
-          if (running) tag = timer.paused ? '일시정지' : (timer.fiveMin ? (timerSec() >= 300 ? '5분 달성' : '5분만') : '진행 중');
-          else if (isFinished(b)) tag = b.status === 'done' ? '완료' : '여기까지';
-          else if (b.startMin <= cn && cn < b.endMin) tag = '지금';
+          const cur = nowMin();
+          if (isActiveTimerForThis) {
+            if (timer.paused) tag = '일시정지';
+            else if (timer.fiveMin) tag = timerSec() >= 300 ? '5분 달성' : '5분만';
+            else tag = '진행 중';
+          } else if (isFinished(b)) {
+            tag = b.status === 'done' ? '완료' : '여기까지';
+          } else if (b.startMin <= cur && cur < b.endMin) {
+            tag = '지금';
+          }
         }
         $('focus-tag').textContent = tag;
         $('focus-tag').classList.toggle('hidden', !tag);
+        $('focus-add-now').classList.toggle('hidden', !showAdd);
 
-        $('focus-timer').textContent = running ? fmtTimer(timerSec()) : (hasActual(b) ? fmtMinAsTimer(b.actualDurationMin) : '00:00:00');
+        if (isActiveTimerForThis) {
+          $('focus-timer').textContent = fmtTimer(timerSec());
+          $('btn-mid').textContent = '완료';
+          $('btn-right').textContent = timer.paused ? '재개' : '일시정지';
+        } else {
+          $('focus-timer').textContent = hasActual(b) ? fmtMinAsTimer(b.actualDurationMin) : '00:00:00';
+          $('btn-mid').textContent = '시작';
+          $('btn-right').textContent = '5분만';
+        }
 
-        // right: 시작 <-> 여기까지 (free start/stop inside the slot) / middle: 5분만 / left: 완료
-        $('btn-mid').textContent = running ? '여기까지' : '시작';
-        $('btn-mid').disabled = !isToday;
-        $('btn-right').disabled = !isToday || running;
-        $('btn-partial').disabled = !isToday || !(running || (hasActual(b) && b.status !== 'done'));
+        // Completion buttons only work while this block's timer is actually running
+        $('btn-partial').disabled = !isActiveTimerForThis;
+        const cn = nowMin();
+        const blocked = isToday && !isActiveTimerForThis && (cn < b.startMin || cn >= b.endMin);
+        $('btn-mid').disabled = !isToday || blocked;
+        $('btn-right').disabled = !isToday || blocked;
         updateRemain();
 
         // Tasks (checkbox on the right) + the single "add task" control
@@ -1703,28 +1661,48 @@
         $('cond-latest').textContent = last ? `${last.time} · ${last.label} · ${logs.length}회` : '';
         const key = last ? (last.level === 1 ? 'low' : last.level === 3 ? 'high' : 'mid') : '';
         document.querySelectorAll('.cond-btn[data-cond]').forEach(b => {
+          b.classList.toggle('active', b.dataset.cond === key);
           b.disabled = !isToday;
         });
       }
 
-      // Month events (일정 tab) for the viewed day, shown above the block list.
-      function renderEvStrip() {
-        const el = $('ev-strip');
+      // Vertical line through the block dots, with a dot marking the current time.
+      // Each block dot stands for that block's start; the marker moves toward the next dot as time passes.
+      function positionNowMarker() {
+        const el = $('timeline-list');
         if (!el) return;
-        const evs = eventsOn(viewKey);
-        if (!evs.length) { el.classList.add('hidden'); el.innerHTML = ''; return; }
-        const isToday = viewKey === getTodayKey(), cur = nowMin();
-        el.classList.remove('hidden');
-        el.innerHTML = evs.map(e => {
-          const cat = getCat(e.catId);
-          const past = isToday && e.start != null && (e.end != null ? e.end : e.start) <= cur;
-          return `<button type="button" class="ev-row ${past ? 'past' : ''}" data-go-ev="${e.id}"><i style="background:${cat.color};"></i><span class="ev-t mono">${e.start != null ? evTime(e) : '종일'}</span><span class="ev-n">${esc(e.title)}</span></button>`;
-        }).join('');
+        el.querySelectorAll('.tl-line, .tl-prog, .tl-now').forEach(n => n.remove());
+        const rows = Array.from(el.querySelectorAll('.sc-row'));
+        if (!rows.length) return;
+        const blocks = getBlocks(viewKey);
+        if (blocks.length !== rows.length) return;
+
+        const add = (cls, css) => { const n = document.createElement('div'); n.className = cls; n.style.cssText = css; el.appendChild(n); };
+        const cy = r => r.offsetTop + r.offsetHeight / 2;
+        const y0 = cy(rows[0]), y1 = cy(rows[rows.length - 1]);
+        if (y1 > y0) add('tl-line', `top:${y0}px; height:${y1 - y0}px;`);
+        if (viewKey !== getTodayKey()) return;
+
+        const cur = nowMinF();
+        let y;
+        if (cur < blocks[0].startMin) {
+          y = y0;
+        } else {
+          let i = 0;
+          for (let j = 0; j < blocks.length; j++) if (blocks[j].startMin <= cur) i = j;
+          if (i === blocks.length - 1) {
+            y = cy(rows[i]);
+          } else {
+            const a = blocks[i], n = blocks[i + 1];
+            const f = Math.min(1, Math.max(0, (cur - a.startMin) / Math.max(1, n.startMin - a.startMin)));
+            y = cy(rows[i]) + f * (cy(rows[i + 1]) - cy(rows[i]));
+          }
+        }
+        if (y > y0) add('tl-prog', `top:${y0}px; height:${Math.min(y, y1) - y0}px;`);
+        add('tl-now', `top:${y - 7}px;`);
       }
 
       // Compact one-line-per-block list. Tap a row to make it the focus block.
-      // The time line and the "now" marker are drawn with CSS on the rows themselves (no pixel
-      // measuring), so they can never drift away from the dots, even after fonts finish loading.
       function renderSchedule(blocks) {
         const el = $('timeline-list');
         if (!blocks.length) {
@@ -1733,39 +1711,12 @@
         }
         const todayK = getTodayKey();
         const isToday = viewKey === todayK;
-        const cmp = viewKey < todayK ? -1 : (viewKey > todayK ? 1 : 0);
         const cur = nowMin();
-        const curF = nowMinF();
-        let nowIdx = -1, gapIdx = -1;
-        if (isToday) {
-          nowIdx = blocks.findIndex(x => x.startMin <= curF && curF < x.endMin);
-          if (nowIdx < 0) {
-            gapIdx = blocks.findIndex(x => x.startMin > curF);
-            if (gapIdx < 0) gapIdx = blocks.length;
-          }
-        }
-        const ACC = 'var(--accent)', BRD = 'var(--border)';
-        const items = [];
-        blocks.forEach((b, i) => { if (i === gapIdx) items.push({ now: true }); items.push({ b, i }); });
-        if (gapIdx === blocks.length) items.push({ now: true });
-
-        el.innerHTML = items.map((it, n) => {
-          const pos = (n === 0 ? ' first' : '') + (n === items.length - 1 ? ' last' : '');
-          if (it.now) {
-            return `<div class="now-row${pos}" style="--tc:${ACC}; --bc:${BRD};"><span class="now-dot"></span><span class="now-txt mono">${minToTime(cur)} · 지금</span></div>`;
-          }
-          const b = it.b, i = it.i;
+        el.innerHTML = blocks.map(b => {
           const meta = getBlockMeta(b);
           const lbl = getBlockLabel(b);
           const isTicking = timer.running && timer.date === todayK && timer.blockId === b.id;
           const past = isToday && b.endMin <= cur && !isTicking;
-          let st;
-          if (cmp < 0) st = 'past';
-          else if (cmp > 0) st = 'future';
-          else if (nowIdx >= 0) st = i < nowIdx ? 'past' : (i === nowIdx ? 'cur' : 'future');
-          else st = i < gapIdx ? 'past' : 'future';
-          const tc = (st === 'past' || st === 'cur') ? ACC : BRD;
-          const bc = st === 'past' ? ACC : BRD;
           const tasks = b.tasks || [];
           const doneN = tasks.filter(t => t.done).length;
           const stIcon = b.status === 'done'
@@ -1775,8 +1726,8 @@
             : '';
           const metaTxt = stIcon + (tasks.length ? `<span>할 일 ${doneN}/${tasks.length}</span>` : '');
           return `
-            <button type="button" class="sc-row${pos} ${b.id === selBlockId ? 'sel' : ''} ${past ? 'past' : ''}" style="--tc:${tc}; --bc:${bc};" data-sel-block="${b.id}">
-              <span class="sc-dot${st === 'cur' ? ' now' : ''}" style="background:${meta.color};"></span>
+            <button type="button" class="sc-row ${b.id === selBlockId ? 'sel' : ''} ${past ? 'past' : ''}" data-sel-block="${b.id}">
+              <span class="sc-dot" style="background:${meta.color};"></span>
               <span class="sc-text">
                 <span class="sc-line1">
                   <span class="sc-name ${b.fixed ? 'w700' : ''}">${esc(lbl.main)}${lbl.sub ? `<span class="sc-sub"> · ${esc(lbl.sub)}</span>` : ''}</span>
@@ -1790,6 +1741,8 @@
             </button>
           `;
         }).join('');
+
+        positionNowMarker();
 
         if (needSchedScroll && schedOpen) {
           needSchedScroll = false;
@@ -1842,9 +1795,10 @@
         if (viewKey !== todayK) return;
         const blocks = getBlocks(todayK);
         const sb = blocks.find(b => b.id === selBlockId);
-        if (!sb) { startFromNow(fiveMin); return; }
+        if (!sb) return;
         const cn = nowMin();
-        if (cn >= sb.endMin) { startFromNow(fiveMin); return; }
+        if (cn < sb.startMin) { toast(`${minToTime(sb.startMin)}부터 시작할 수 있습니다`); renderTimer(blocks); return; }
+        if (cn >= sb.endMin) { toast('종료 시각이 지난 일정은 시작할 수 없습니다'); renderTimer(blocks); return; }
 
         resetTimerState();
         const now = Date.now();
@@ -1899,7 +1853,7 @@
         b.actualStartMin = Math.min(prevStart, timer.startM);
         b.actualDurationMin = prevDur + dur;
         resetTimerState();
-        if (status === 'done') resetSelection(); else addTaskBid = null;
+        resetSelection();
         saveState();
         renderToday();
         toast(again ? `이어서 기록됨 (누적 ${fmtDur(b.actualDurationMin)})` : (status === 'done' ? '완료 기록됨 (+5점)' : '여기까지 기록됨 (+3점)'));
@@ -1972,7 +1926,7 @@
         const todayK = getTodayKey();
         const days = dates.map(d => {
           const k = dateKey(d);
-          return { d, k, isToday: k === todayK, blocks: getBlocks(k), evs: eventsOn(k) };
+          return { d, k, isToday: k === todayK, blocks: getBlocks(k) };
         });
 
         // Totals always cover the full week (Sun-Sat) of the anchor date, even when only 3 days are shown
@@ -1988,8 +1942,6 @@
           <div class="week-day-h">
             <div style="font-size:11px; color:var(--muted);">${dNames[x.d.getDay()]}</div>
             <div class="week-day-n mono ${x.isToday ? 'today' : ''}">${x.d.getDate()}</div>
-            ${x.evs.slice(0, 2).map(e => `<div class="wk-ev" style="background:${hexRgba(getCat(e.catId).color, 0.24)};">${e.start != null ? minToTime(e.start) + ' ' : ''}${esc(e.title)}</div>`).join('')}
-            ${x.evs.length > 2 ? `<div class="wk-ev-more">+${x.evs.length - 2}</div>` : ''}
           </div>
         `).join('');
 
@@ -2037,12 +1989,6 @@
         return false;
       }
 
-      // Month events can carry an optional start (and end) time. start == null means an all-day event.
-      const evTime = e => e.start == null ? '' : (e.end == null ? minToTime(e.start) : `${minToTime(e.start)}–${minToTime(e.end)}`);
-      const eventsOn = dk => state.events
-        .filter(e => evOccursOn(e, dk))
-        .sort((a, b) => (a.start == null ? -1 : a.start) - (b.start == null ? -1 : b.start));
-
       function renderPlan() {
         $('plan-month-title').textContent = `${planYear}년 ${planMonth}월`;
         const prefix = `${planYear}-${String(planMonth).padStart(2, '0')}`;
@@ -2051,7 +1997,7 @@
         const todayK = getTodayKey();
         const dayKey = d => `${prefix}-${String(d).padStart(2, '0')}`;
         const evsByDay = {};
-        for (let d = 1; d <= dim; d++) evsByDay[dayKey(d)] = eventsOn(dayKey(d));
+        for (let d = 1; d <= dim; d++) evsByDay[dayKey(d)] = state.events.filter(e => evOccursOn(e, dayKey(d)));
 
         let cal = '';
         for (let i = 0; i < firstDow; i++) cal += '<div></div>';
@@ -2074,12 +2020,11 @@
         }
         $('plan-events').innerHTML = items.length ? items.map(({ ev: e, date }) => {
           const cat = getCat(e.catId);
-          const tm = evTime(e);
           return `
             <div class="list-row">
               <div style="display:flex; align-items:center; gap:10px; min-width:0;">
                 <span style="width:3px; height:26px; border-radius:2px; background:${cat.color}; flex-shrink:0;"></span>
-                <div style="min-width:0;"><div class="w500" style="font-size:13.5px;">${esc(e.title)}</div><div style="font-size:11.5px; color:var(--muted);">${date.slice(5).replace('-', '/')}${tm ? ' · ' + tm : ''} · ${esc(cat.name)}${e.repeat ? ' · ' + REPEAT_NAME[e.repeat] : ''}</div></div>
+                <div style="min-width:0;"><div class="w500" style="font-size:13.5px;">${esc(e.title)}</div><div style="font-size:11.5px; color:var(--muted);">${date.slice(5).replace('-', '/')} · ${esc(cat.name)}${e.repeat ? ' · ' + REPEAT_NAME[e.repeat] : ''}</div></div>
               </div>
               <div style="display:flex; flex-shrink:0;">
                 <button type="button" class="txt-btn" data-edit-ev="${e.id}">편집</button>
@@ -2307,32 +2252,10 @@
         el.value = v;
       }
 
-      let modalFive = false;
-
-      // "지금" checkbox: locks the start time to the current time
-      function applyNowCheck() {
-        const on = $('bf-now').checked;
-        $('bf-start').readOnly = on;
-        if (!on) return;
-        const m = nowMin();
-        $('bf-start').value = minToTime(m);
-        const e0 = parseFlexTime($('bf-end').value);
-        if (!endTouched || e0 === null || e0 <= m) $('bf-end').value = minToTime(Math.min(1439, m + 60));
-      }
-
-      // Nothing fits the current time (or the block already ended): open the add form filled with "now"
-      function startFromNow(fiveMin) {
-        const todayK = getTodayKey();
-        const src = getBlocks(todayK).find(x => x.id === selBlockId);
-        openBlockModal(null, Math.min(1439, nowMin()), null, todayK);
-        if (src) { renderBlockChips(src.catId || ''); $('bf-title').value = src.title || ''; }
-        modalFive = !!fiveMin;
-        $('bf-now').checked = true;
-        applyNowCheck();
-      }
-
+      let modalAutoStart = false;
       function openBlockModal(bid = null, preS = null, preE = null, dk = null) {
-        modalFive = false;
+        modalAutoStart = false;
+        $('bf-submit').textContent = '저장';
         blockDate = dk || viewKey;
         const list = getBlocks(blockDate);
         const b = bid ? list.find(x => x.id === bid) : null;
@@ -2355,11 +2278,6 @@
         $('bf-delete').classList.toggle('hidden', !b);
         $('bf-actual').classList.toggle('hidden', !b);
         renderBlockChips(b ? (b.catId || '') : state.categories[0].id);
-        $('bf-now').checked = false;
-        $('bf-start').readOnly = false;
-        const isTodayDate = blockDate === getTodayKey();
-        $('bf-now-wrap').classList.toggle('hidden', !isTodayDate);
-        $('bf-startnow').classList.toggle('hidden', !(!b && isTodayDate && activeTab === 'today' && !timer.running));
         $('modal-block').classList.remove('hidden');
       }
 
@@ -2387,8 +2305,6 @@
         $('ev-date').value = ev ? ev.date : (planDay ? `${planYear}-${String(planMonth).padStart(2, '0')}-${String(planDay).padStart(2, '0')}` : getTodayKey());
         $('ev-cat').innerHTML = state.categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
         if (ev) $('ev-cat').value = ev.catId;
-        $('ev-start').value = ev && ev.start != null ? minToTime(ev.start) : '';
-        $('ev-end').value = ev && ev.end != null ? minToTime(ev.end) : '';
         $('ev-repeat').value = ev && ev.repeat ? ev.repeat : '';
         $('ev-until').value = ev && ev.until ? ev.until : '';
         $('ev-until-wrap').classList.toggle('hidden', !$('ev-repeat').value);
@@ -2427,37 +2343,35 @@
         renderToday();
       });
 
-      // right: 시작 <-> 여기까지, middle: 5분만, left: 완료
       $('btn-mid').addEventListener('click', () => {
         const todayK = getTodayKey();
         if (viewKey !== todayK) return;
-        const running = timer.running && timer.date === todayK && timer.blockId === selBlockId;
-        if (running) finishTimer('partial');
-        else startTimer(false);
+        const isSameRunning = timer.running && timer.date === todayK && timer.blockId === selBlockId;
+        if (isSameRunning) {
+          finishTimer('done');
+        } else {
+          startTimer(false);
+        }
       });
 
       $('btn-right').addEventListener('click', () => {
         const todayK = getTodayKey();
         if (viewKey !== todayK) return;
-        const running = timer.running && timer.date === todayK && timer.blockId === selBlockId;
-        if (!running) startTimer(true);
-      });
-
-      $('btn-partial').addEventListener('click', () => {
-        const todayK = getTodayKey();
-        if (viewKey !== todayK) return;
-        const b = getBlocks(todayK).find(x => x.id === selBlockId);
-        if (!b) return;
-        const running = timer.running && timer.date === todayK && timer.blockId === b.id;
-        if (running) { finishTimer('done'); return; }
-        if (hasActual(b) && b.status !== 'done') {
-          b.status = 'done';
-          saveState();
-          resetSelection();
-          renderToday();
-          toast('완료 기록됨 (+5점)');
+        const blocks = getBlocks(todayK);
+        if (!blocks.some(b => b.id === selBlockId)) return;
+        const isSameRunning = timer.running && timer.date === todayK && timer.blockId === selBlockId;
+        if (!isSameRunning) {
+          startTimer(true);
+        } else if (!timer.paused) {
+          pauseTimer();
+          renderTimer(blocks);
+        } else {
+          resumeTimer();
+          renderTimer(blocks);
         }
       });
+
+      $('btn-partial').addEventListener('click', () => finishTimer('partial'));
 
       $('cond-svg').addEventListener('pointerover', e => { if (e.pointerType === 'mouse') { const g = e.target.closest('.cd-pt'); if (g) showCondTip(g); } });
       $('cond-svg').addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && e.target.closest('.cd-pt')) hideCondTip(); });
@@ -2480,9 +2394,6 @@
           state.condLogs.push({ id: 'c_' + Date.now(), date: todayK, time: minToTime(m), minutes: m, level: info.level, label: info.label });
           saveState();
           renderCondition();
-          btn.classList.add('active');
-          setTimeout(() => btn.classList.remove('active'), 700);
-          btn.blur();
           toast(`컨디션 · ${info.label}`);
         });
       });
@@ -2499,12 +2410,6 @@
       $('btn-open-ev').addEventListener('click', () => openEvModal());
       $('me-close').addEventListener('click', () => $('modal-ev').classList.add('hidden'));
       $('ev-repeat').addEventListener('change', () => $('ev-until-wrap').classList.toggle('hidden', !$('ev-repeat').value));
-      // Event time fields: digits only ("1900" -> 19:00)
-      ['ev-start', 'ev-end'].forEach(id => {
-        const el = $(id);
-        el.addEventListener('input', () => fmtTimeInput(el));
-        el.addEventListener('blur', () => { const v = parseFlexTime(el.value); if (v !== null) el.value = minToTime(v); });
-      });
       $('ev-form').addEventListener('submit', e => {
         e.preventDefault();
         const id = $('ev-id').value, title = $('ev-title').value.trim(), date = $('ev-date').value, catId = $('ev-cat').value;
@@ -2512,25 +2417,11 @@
         let until = repeat ? $('ev-until').value : '';
         if (until && until < date) until = '';
         if (!title || !date) return;
-
-        const sRaw = $('ev-start').value.trim(), eRaw = $('ev-end').value.trim();
-        let start = null, end = null;
-        if (sRaw) {
-          start = parseFlexTime(sRaw);
-          if (start === null) { toast('시작 시간은 1900 또는 19:00 형식으로 입력해 주세요'); return; }
-        }
-        if (eRaw) {
-          if (start === null) { toast('종료 시간만 입력할 수 없습니다. 시작 시간도 입력해 주세요'); return; }
-          end = parseFlexTime(eRaw);
-          if (end === null) { toast('종료 시간은 2000 또는 20:00 형식으로 입력해 주세요'); return; }
-          if (end <= start) { toast('종료는 시작보다 늦어야 합니다'); return; }
-        }
-
         if (id) {
           const ev = state.events.find(x => x.id === id);
-          if (ev) Object.assign(ev, { title, date, catId, repeat, until, start, end });
+          if (ev) Object.assign(ev, { title, date, catId, repeat, until });
         } else {
-          state.events.push({ id: 'e_' + Date.now(), date, catId, title, repeat, until, start, end });
+          state.events.push({ id: 'e_' + Date.now(), date, catId, title, repeat, until });
         }
         saveState(); $('modal-ev').classList.add('hidden'); renderPlan(); toast('저장됨');
       });
@@ -2573,28 +2464,12 @@
 
       $('btn-add-block').addEventListener('click', () => openBlockModal());
       $('focus-add-now').addEventListener('click', () => {
+        const busy = timer.running;
         openBlockModal(null, Math.min(1439, nowMin()), null, getTodayKey());
+        if (!busy) { modalAutoStart = true; $('bf-submit').textContent = '저장하고 시작'; }
       });
       $('focus-chip').addEventListener('click', () => { if (selBlockId) openBlockModal(selBlockId); });
       $('mb-close').addEventListener('click', () => $('modal-block').classList.add('hidden'));
-      $('bf-now').addEventListener('change', applyNowCheck);
-      // 지금 시작: saves a block that starts right now and starts the timer
-      $('bf-startnow').addEventListener('click', () => {
-        const todayK = getTodayKey();
-        if (timer.running) { toast('실행 중인 타이머를 먼저 멈춰 주세요'); return; }
-        const sNow = nowMin();
-        let en = parseFlexTime($('bf-end').value);
-        if (en === null || en <= sNow) en = Math.min(1439, sNow + 60);
-        if (en <= sNow) { toast('자정 직전에는 시작할 수 없습니다'); return; }
-        const nid = 'b_' + Date.now();
-        getBlocks(todayK).push({ id: nid, catId: $('bf-cat').value || null, title: $('bf-title').value.trim(), startMin: sNow, endMin: en, fixed: $('bf-fixed').checked, status: 'todo', actualStartMin: null, actualDurationMin: 0, tasks: [] });
-        viewKey = todayK; selBlockId = nid; manualSel = true; addTaskBid = null;
-        $('modal-block').classList.add('hidden');
-        saveState();
-        startTimer(modalFive);
-        modalFive = false;
-        renderToday();
-      });
       // Time fields: type digits only ("1910" -> 19:10). End time follows the start until it is edited by hand.
       ['bf-start', 'bf-end'].forEach(id => {
         const el = $(id);
@@ -2616,7 +2491,6 @@
         const id = $('bf-id').value;
         const catId = $('bf-cat').value || null;
         const title = $('bf-title').value.trim();
-        if ($('bf-now').checked && blockDate === getTodayKey()) $('bf-start').value = minToTime(nowMin());
         const s = parseFlexTime($('bf-start').value);
         const en = parseFlexTime($('bf-end').value);
         if (s === null || en === null) { toast('시간은 1910 또는 19:10 형식으로 입력해 주세요'); return; }
@@ -2629,6 +2503,11 @@
           const nid = 'b_' + Date.now();
           blocks.push({ id: nid, catId, title, startMin: s, endMin: en, fixed, status: 'todo', actualStartMin: null, actualDurationMin: 0, tasks: [] });
           if (blockDate === viewKey) { selBlockId = nid; manualSel = true; addTaskBid = null; }
+          if (modalAutoStart && blockDate === getTodayKey() && !timer.running && s <= nowMin() && nowMin() < en) {
+            saveState(); $('modal-block').classList.add('hidden'); modalAutoStart = false;
+            startTimer(false); toast('저장하고 시작했습니다');
+            return;
+          }
         }
         saveState(); $('modal-block').classList.add('hidden'); refreshAfterBlockChange(); toast('저장됨');
       });
@@ -2678,13 +2557,6 @@
           const which = rb.closest('[data-rng]').dataset.rng;
           if (which === 'cond') { condRange = rb.dataset.r; condOffset = 0; } else doneRange = rb.dataset.r;
           renderInsights();
-          return;
-        }
-        const gev = e.target.closest('[data-go-ev]');
-        if (gev) {
-          const d = parseKey(viewKey);
-          planYear = d.getFullYear(); planMonth = d.getMonth() + 1; planDay = d.getDate();
-          switchTab('plan');
           return;
         }
         const eb = e.target.closest('[data-edit-block]');
@@ -2826,9 +2698,7 @@
           renderToday();
         } else {
           updateRemain();
-          const tl = $('timeline-list'), keepTop = tl.scrollTop;
-          renderSchedule(getBlocks(viewKey));
-          tl.scrollTop = keepTop;
+          positionNowMarker();
         }
       }, 15000);
 
